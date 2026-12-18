@@ -20,9 +20,18 @@
 		<googleauth.version>1.5.0</googleauth.version>
 		<zxing.version>3.5.4</zxing.version>
 		<protobuf.version>4.36.2</protobuf.version>
+
+		<rng.version>1.7</rng.version>
 	</properties>
 
 	<dependencies>
+
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-rng-simple</artifactId>
+			<version>${rng.version}</version>
+		</dependency>
+
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>

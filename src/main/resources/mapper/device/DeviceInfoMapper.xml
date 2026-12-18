@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.device.mapper.DeviceInfoMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        di.id, di.iccid, di.imei_code, di.sn, di.device_name, di.device_type, di.device_model, di.location, di.gateway_id, di.bind_user, di.device_status, di.remark, di.updated_by, di.updated_time, di.created_by, di.created_time
+    </sql>
+
+    <select id="deviceIdTypeMapper" resultType="cn.sinozg.applet.biz.device.entity.DeviceInfo">
+        select id , device_type from t_dev_device_info
+    </select>
+
+    <select id="pageInfo" resultType="cn.sinozg.applet.biz.device.vo.response.DeviceInfoPageResponse" parameterType="cn.sinozg.applet.biz.device.vo.request.DeviceInfoPageRequest">
+        select di.id, di.iccid, di.imei_code, di.sn, di.device_name, di.device_type, di.device_model, di.location, di.gateway_id, di.bind_user, di.device_status, di.created_time 
+        from t_dev_device_info di
+        <where>
+            <if test="p.beginTime != null and p.beginTime != ''">
+                and di.updated_time &gt;= STR_TO_DATE(CONCAT(#{p.beginTime,jdbcType=VARCHAR}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+            </if>
+            <if test="p.endTime != null and p.endTime != ''">
+                and di.updated_time &lt;= STR_TO_DATE(CONCAT(#{p.endTime,jdbcType=VARCHAR}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+            </if>
+        </where>
+        order by di.updated_time desc
+    </select>
+</mapper>

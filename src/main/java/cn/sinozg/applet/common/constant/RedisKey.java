@@ -6,4 +6,6 @@ package cn.sinozg.applet.common.constant;
  * @since 2023-05-11 21:57:11
  */
 public class RedisKey extends BaseRedisKeys {
+    /** 上报记录 */
+    public static final String ALERT_RANK = REDIS_PREFIX + "alert_rank:%s:%s";
 }

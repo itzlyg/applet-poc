@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.device.mapper.DeviceAlertMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        da.id, da.device_id, da.attribute_value, da.alarm_type, da.cur_value, da.threshold_value, da.alert_time, da.remark, da.updated_by, da.updated_time, da.created_by, da.created_time
+    </sql>
+
+    <delete id="deleteAlertBatch" parameterType="java.util.List">
+        delete from t_dev_device_alert where
+        <foreach collection="list" item="p" separator=" or ">
+            (device_id = #{p.deviceId,jdbcType=VARCHAR} <if test="p.attributeValue != null and p.attributeValue != ''">
+                AND attribute_value = #{p.attributeValue,jdbcType=VARCHAR}
+            </if>)
+        </foreach>
+    </delete>
+
+    <delete id="deleteByDeviceType" parameterType="cn.sinozg.applet.biz.device.vo.request.DeleteRecordByDisableRequest">
+        delete from t_dev_device_alert da where attribute_value = #{p.attributeValue,jdbcType=VARCHAR}
+        and exists (SELECT 1 FROM t_dev_device_info d WHERE d.id = da.device_id and d.device_type = #{p.deviceType,jdbcType=VARCHAR})
+    </delete>
+
+    <select id="alertNum" resultType="cn.sinozg.applet.biz.device.vo.response.DeviceAlertNumResponse" parameterType="cn.sinozg.applet.biz.device.vo.request.DeviceAlertNumRequest">
+        SELECT COUNT(1) total_num,
+               SUM(CASE WHEN da.alarm_type = '01' THEN 1 ELSE 0 END) AS normal_num,
+               SUM(CASE WHEN da.alarm_type = '02' THEN 1 ELSE 0 END) AS warning_num,
+               SUM(CASE WHEN da.alarm_type = '03' THEN 1 ELSE 0 END) AS alert_num
+        from t_dev_device_alert da
+        <where>
+            <if test="p.deviceType != null and p.deviceType != ''">
+                exists (SELECT 1 FROM t_dev_device_info d WHERE d.id = da.device_id and d.device_type = #{p.deviceType,jdbcType=VARCHAR})
+            </if>
+        </where>
+    </select>
+
+    <select id="pageInfo" resultType="cn.sinozg.applet.biz.device.vo.response.DeviceAlertPageResponse" parameterType="cn.sinozg.applet.biz.device.vo.request.DeviceAlertPageRequest">
+        select da.id, da.device_id, da.attribute_value, da.alarm_type, da.cur_value, da.threshold_value, da.alert_time, da.created_time 
+        from t_dev_device_alert da
+        <where>
+            <if test="p.alertType != null and p.alertType != ''">
+                and da.alarm_type = #{p.alertType,jdbcType=VARCHAR}
+            </if>
+            <if test="p.deviceId != null and p.deviceId != ''">
+                and da.device_id = #{p.deviceId,jdbcType=VARCHAR}
+            </if>
+            <if test="p.beginTime != null and p.beginTime != ''">
+                and da.updated_time &gt;= STR_TO_DATE(CONCAT(#{p.beginTime,jdbcType=VARCHAR}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+            </if>
+            <if test="p.endTime != null and p.endTime != ''">
+                and da.updated_time &lt;= STR_TO_DATE(CONCAT(#{p.endTime,jdbcType=VARCHAR}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+            </if>
+        </where>
+        order by da.updated_time desc
+    </select>
+</mapper>

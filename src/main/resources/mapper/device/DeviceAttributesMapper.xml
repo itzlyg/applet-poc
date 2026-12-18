@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.device.mapper.DeviceAttributesMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        da.id, da.device_type, da.data_type, da.attribute_value, da.attribute_name, da.alert_enable, da.warning_threshold, da.alert_threshold, da.window_time, da.consecutive_count, da.recovery_count, da.remark, da.updated_by, da.updated_time, da.created_by, da.created_time
+    </sql>
+
+    <select id="attributeConfig" resultType="cn.sinozg.applet.biz.device.vo.model.AlertAttributeConfig">
+        select da.device_type, da.attribute_value, da.warning_threshold, da.alert_threshold, da.window_time, da.consecutive_count, da.recovery_count
+            from t_dev_device_attributes da
+            where alert_enable = 1 and (data_type = '01' or data_type= '02') and (consecutive_count is not null or recovery_count is not null or window_time is not null)
+    </select>
+
+    <select id="pageInfo" resultType="cn.sinozg.applet.biz.device.vo.response.DeviceAttributesPageResponse" parameterType="cn.sinozg.applet.biz.device.vo.request.DeviceAttributesPageRequest">
+        select da.id, da.device_type, da.data_type, da.attribute_value, da.attribute_name, da.alert_enable, da.warning_threshold, da.alert_threshold, da.window_time, da.consecutive_count, da.recovery_count, da.created_time 
+        from t_dev_device_attributes da
+        <where>
+            <if test="p.beginTime != null and p.beginTime != ''">
+                and da.updated_time &gt;= STR_TO_DATE(CONCAT(#{p.beginTime,jdbcType=VARCHAR}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+            </if>
+            <if test="p.endTime != null and p.endTime != ''">
+                and da.updated_time &lt;= STR_TO_DATE(CONCAT(#{p.endTime,jdbcType=VARCHAR}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+            </if>
+        </where>
+        order by da.updated_time desc
+    </select>
+</mapper>

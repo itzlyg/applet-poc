@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.device.mapper.DeviceAlertRecordMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        ar.id, ar.device_id, ar.attribute_value, ar.alarm_type, ar.group_key, ar.cur_value, ar.threshold_value, ar.batch_no, ar.processed, ar.repeat_group_count, ar.cur_time, ar.remark, ar.updated_by, ar.updated_time, ar.created_by, ar.created_time
+    </sql>
+
+    <insert id="createDeviceAlertRecord" parameterType="cn.sinozg.applet.biz.device.entity.DeviceAlertRecord">
+        INSERT INTO t_dev_device_alert_record(id, device_id, attribute_value, alarm_type, group_key,
+                 cur_value, threshold_value, batch_no, processed, cur_time,
+                  updated_time, created_time, repeat_group_count) VALUES(#{p.id,jdbcType=VARCHAR}, #{p.deviceId,jdbcType=VARCHAR}, #{p.attributeValue,jdbcType=VARCHAR}, #{p.alarmType,jdbcType=VARCHAR}, #{p.groupKey,jdbcType=VARCHAR},
+              #{p.curValue,jdbcType=DECIMAL}, #{p.thresholdValue,jdbcType=DECIMAL}, #{p.batchNo,jdbcType=VARCHAR}, 0, now(),
+            now(), now(), f_next_grp(#{p.deviceId,jdbcType=VARCHAR}, #{p.attributeValue,jdbcType=VARCHAR}, #{p.alarmType,jdbcType=VARCHAR}, #{p.batchNo,jdbcType=VARCHAR}))
+    </insert>
+
+    <select id="recordRank" parameterType="java.lang.Integer" resultType="cn.sinozg.applet.biz.device.vo.response.DeviceAlertRecordRankResponse">
+        SELECT id, device_id, attribute_value, alarm_type, cur_value, threshold_value, repeat_group_count, cur_time, processed, first_time
+        FROM (SELECT id, device_id, attribute_value, alarm_type, cur_value, threshold_value, repeat_group_count, cur_time, processed, first_time / 1000 first_time,
+                        ROW_NUMBER() OVER (PARTITION BY device_id, group_key ORDER BY cur_time DESC) AS rn
+                 FROM t_dev_device_alert_record WHERE repeat_group_count &gt; #{minCount}
+             ) t WHERE rn = 1
+        ORDER BY device_id, cur_time DESC
+    </select>
+
+    <select id="ranksCache" resultType="cn.sinozg.applet.biz.device.vo.model.RecordStatusCache" parameterType="cn.sinozg.applet.biz.device.entity.DeviceAlertRecord">
+        SELECT batch_no, `count`, alarm_type alert_type , first_time, cur_time
+        FROM (SELECT batch_no, repeat_group_count `count`, alarm_type , first_time, cur_time,
+                        ROW_NUMBER() OVER (PARTITION BY alarm_type ORDER BY cur_time DESC) AS rn
+                 FROM t_dev_device_alert_record where device_id = #{p.deviceId,jdbcType=VARCHAR} and
+                     attribute_value = #{p.attributeValue,jdbcType=VARCHAR}
+             ) t
+        WHERE t.rn = 1 order by cur_time desc
+    </select>
+
+    <delete id="deleteAlertBatch" parameterType="java.util.List">
+        delete from t_dev_device_alert_record where
+        <foreach collection="list" item="p" separator=" or ">
+            (device_id = #{p.deviceId,jdbcType=VARCHAR} <if test="p.attributeValue != null and p.attributeValue != ''">
+            AND attribute_value = #{p.attributeValue,jdbcType=VARCHAR}
+        </if>
+            <if test="p.alertTime != null">
+                AND cur_time &lt; #{p.alertTime,jdbcType=TIMESTAMP}
+            </if>)
+        </foreach>
+    </delete>
+
+    <delete id="deleteByDeviceType" parameterType="cn.sinozg.applet.biz.device.vo.request.DeleteRecordByDisableRequest">
+        delete from t_dev_device_alert_record da where attribute_value = #{p.attributeValue,jdbcType=VARCHAR}
+            and exists (SELECT 1 FROM t_dev_device_info d WHERE d.id = da.device_id and d.device_type = #{p.deviceType,jdbcType=VARCHAR})
+    </delete>
+</mapper>

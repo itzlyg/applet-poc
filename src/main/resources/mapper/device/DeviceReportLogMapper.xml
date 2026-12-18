@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.device.mapper.DeviceReportLogMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        rl.id, rl.device_id, rl.data_num_one, rl.data_num_two, rl.data_num_thr, rl.data_num_fou, rl.data_num_fiv, rl.data_str_one, rl.data_str_two, rl.report_data, rl.report_time, rl.remark, rl.updated_by, rl.updated_time, rl.created_by, rl.created_time
+    </sql>
+
+    <sql id="reportDayLog">
+        select rl.id, rl.device_id, rl.data_num_one, rl.data_num_two, rl.data_num_thr, rl.data_num_fou, rl.data_num_fiv, rl.data_str_one, rl.data_str_two, rl.report_time
+        from t_dev_device_report_log rl
+        <where>
+            <if test="p.deviceId != null and p.deviceId != ''">
+                and rl.device_id = #{p.deviceId,jdbcType=VARCHAR}
+            </if>
+            <if test="p.queryTime != null and p.queryTime != ''">
+                and rl.report_time &gt;= STR_TO_DATE(CONCAT(#{p.queryTime,jdbcType=VARCHAR}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and rl.report_time &lt;= STR_TO_DATE(CONCAT(#{p.queryTime,jdbcType=VARCHAR}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+            </if>
+        </where>
+        order by rl.report_time desc
+    </sql>
+
+    <select id="allListData" resultType="cn.sinozg.applet.biz.device.vo.response.DeviceReportLogExportResponse" parameterType="cn.sinozg.applet.biz.device.vo.request.DeviceReportLogExportRequest">
+        <include refid="reportDayLog"/>
+    </select>
+
+    <select id="pageInfo" resultType="cn.sinozg.applet.biz.device.vo.response.DeviceReportLogPageResponse" parameterType="cn.sinozg.applet.biz.device.vo.request.DeviceReportLogPageRequest">
+        <include refid="reportDayLog"/>
+    </select>
+</mapper>

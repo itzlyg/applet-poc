@@ -30,7 +30,7 @@ app:
   mt:
     enabled: true
     tables:
-      - tm: t_push_log
+      - tm: t_dev_device_report_log
         drop-time: -6
   opt-log:
     data-log: true
