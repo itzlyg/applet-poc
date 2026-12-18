@@ -1,8 +1,5 @@
 package cn.sinozg.applet.biz.explore.vo.model;
 
-import cn.sinozg.applet.common.annotation.DictTrans;
-import cn.sinozg.applet.common.enums.DictType;
-import cn.sinozg.applet.common.excel.ExcelWriteConverter;
 import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,9 +17,7 @@ public class ExcelImport {
     private String id;
     @ExcelProperty("姓名")
     private String name;
-
-    @DictTrans(type = DictType.GENDER)
-    @ExcelProperty(value = "数据转义", converter = ExcelWriteConverter.class)
+    @ExcelProperty(value = "数据转义")
     private String dict;
     @ExcelProperty(value = "枚举值")
     private String enums;

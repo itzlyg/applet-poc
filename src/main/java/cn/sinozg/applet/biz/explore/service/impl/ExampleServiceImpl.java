@@ -1,6 +1,7 @@
 package cn.sinozg.applet.biz.explore.service.impl;
 
 import cn.sinozg.applet.biz.explore.service.ExcelService;
+import cn.sinozg.applet.biz.explore.vo.model.ExcelExport;
 import cn.sinozg.applet.biz.explore.vo.model.ExcelImport;
 import cn.sinozg.applet.biz.explore.vo.model.ExcelOtherExport;
 import cn.sinozg.applet.biz.explore.vo.response.ExcelImportResponse;
@@ -44,13 +45,13 @@ public class ExampleServiceImpl implements ExcelService {
 
     @Override
     public void exportExcel(HttpServletResponse response) {
-        List<ExcelImport> list = exportData();
+        List<ExcelExport> list = exportData();
         ExcelUtil.exportSingleFile(response, null, list, null);
     }
 
     @Override
     public void exportWithTemp(HttpServletResponse response) {
-        List<ExcelImport> list = exportData();
+        List<ExcelExport> list = exportData();
         ExcelOtherExport other = new ExcelOtherExport();
         other.setBeginDate(ldt(true));
         other.setEndDate(ldt(false));
@@ -70,19 +71,19 @@ public class ExampleServiceImpl implements ExcelService {
         return ldt;
     }
 
-    private List<ExcelImport> exportData(){
-        List<ExcelImport> list = new ArrayList<>();
+    private List<ExcelExport> exportData(){
+        List<ExcelExport> list = new ArrayList<>();
         for (int i = 0; i < 50; i++) {
-            ExcelImport user = new ExcelImport();
-            user.setId(SnowFlake.genId());
+            ExcelExport ee = new ExcelExport();
+            ee.setId(SnowFlake.genId());
             // 安全模式
-            user.setName(RandomStringUtils.secure().nextAlphanumeric(BizUtil.endInt(64)));
-            user.setEnums(BizUtil.nextCode( 3));
-            user.setDict(BizUtil.nextCode(3));
-            user.setPic(SnowFlake.genId());
-            user.setBd((double) Math.round(BizUtil.nextDouble(1, 1000) * 10000) /10000);
-            user.setLdt(LocalDateTime.now().minusMinutes(BizUtil.nextInt(10000000)));
-            list.add(user);
+            ee.setName(RandomStringUtils.secure().nextAlphanumeric(BizUtil.endInt(64)));
+            ee.setEnums(BizUtil.nextCode( 3));
+            ee.setDict(BizUtil.nextCode(3));
+            ee.setPic(SnowFlake.genId());
+            ee.setBd((double) Math.round(BizUtil.nextDouble(1, 1000) * 10000) /10000);
+            ee.setLdt(LocalDateTime.now().minusMinutes(BizUtil.nextInt(10000000)));
+            list.add(ee);
         }
         return list;
     }
