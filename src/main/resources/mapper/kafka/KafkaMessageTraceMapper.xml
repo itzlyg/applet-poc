@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.kafka.mapper.KafkaMessageTraceMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+       mt.id, mt.message_id, mt.topic, mt.biz_type, mt.biz_id, mt.content, mt.send_time, mt.send_partition, mt.send_offset, mt.send_status, mt.send_error_msg, mt.consume_time, mt.consume_partition, mt.consume_offset, mt.consume_status, mt.consume_error_msg, mt.remark, mt.updated_by, mt.updated_time, mt.created_by, mt.created_time
+   </sql>
+    <select id="selectByMessageId" resultType="cn.sinozg.applet.biz.kafka.entity.KafkaMessageTrace">
+        select mt.id, mt.message_id, mt.topic, mt.biz_type, mt.biz_id, mt.content, mt.send_time, mt.send_partition, mt.send_offset, mt.send_status, mt.send_error_msg, mt.consume_time, mt.consume_partition, mt.consume_offset, mt.consume_status, mt.consume_error_msg
+        from t_kafka_message_trace mt where mt.message_id = #{messageId,jdbcType=VARCHAR}
+    </select>
+</mapper>

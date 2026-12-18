@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.explore.mapper.PushLogMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+         pl.id, pl.push_id, pl.push_type, pl.summary, pl.content, pl.status, pl.remark, pl.updated_by, pl.updated_time, pl.created_by, pl.created_time
+    </sql>
+
+    <sql id="pageOrList">
+           select pl.id, pl.push_id, pl.push_type, pl.summary, pl.content, pl.status, pl.created_time
+            from t_push_log pl
+        <where>
+            <if test="p.dateTime != null and p.dateTime != ''">
+                and pl.created_time &gt;= STR_TO_DATE(CONCAT(#{p.dateTime,jdbcType=VARCHAR}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+                and pl.created_time &lt;= STR_TO_DATE(CONCAT(#{p.dateTime,jdbcType=VARCHAR}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+            </if>
+        </where>
+        order by pl.created_time desc
+    </sql>
+
+    <select id="pageInfo" resultType="cn.sinozg.applet.biz.explore.vo.response.PushLogListResponse" parameterType="cn.sinozg.applet.biz.explore.vo.request.PushLogQueryRequest">
+        <include refid="pageOrList"/>
+    </select>
+
+    <select id="listInfo" resultType="cn.sinozg.applet.biz.explore.vo.response.PushLogListResponse" parameterType="cn.sinozg.applet.biz.explore.vo.request.PushLogQueryRequest">
+       <include refid="pageOrList"/>
+   </select>
+</mapper>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.access.mapper.OpenApiClientMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        ac.id, ac.user_id, ac.app_id, ac.app_secret, ac.auth_url, ac.expire_time, ac.access_token, ac.refresh_token, ac.expires_in, ac.refresh_expires_in, ac.tenant_id, ac.remark, ac.updated_by, ac.updated_time, ac.created_by, ac.created_time
+    </sql>
+    <select id="queryDetail" resultType="cn.sinozg.applet.auth.model.AuthOpenApiDetailInfo" parameterType="cn.sinozg.applet.biz.access.vo.request.OpenApiQueryRequest">
+        select ac.id, ac.user_id, ac.app_id, ac.app_secret, ac.expire_time, ac.tenant_id, ac.access_token, ac.refresh_token, ac.expires_in, ac.refresh_expires_in
+            from t_auth_open_api_client ac
+        <where>
+            <if test="p.id != null and p.id != ''">
+                and ac.id = #{p.id,jdbcType=VARCHAR}
+            </if>
+            <if test="p.appId != null and p.appId != ''">
+                and ac.app_id = #{p.appId,jdbcType=VARCHAR}
+            </if>
+            <if test="p.appSecret != null and p.appSecret != ''">
+                and ac.app_secret = #{p.appSecret,jdbcType=VARCHAR}
+            </if>
+        </where>
+    </select>
+
+    <select id="pageInfo" resultType="cn.sinozg.applet.biz.access.vo.response.OpenApiClientPageResponse" parameterType="cn.sinozg.applet.biz.access.vo.request.OpenApiClientPageRequest">
+        select ac.id, ac.user_id, ac.app_id, ac.app_secret, ac.auth_url, ac.expire_time, ac.created_time
+        from t_auth_open_api_client ac
+        <where>
+            <if test="p.beginTime != null and p.beginTime != ''">
+                and ac.updated_time &gt;= STR_TO_DATE(CONCAT(#{p.beginTime,jdbcType=VARCHAR}, ' 00:00:00'), '%Y-%m-%d %H:%i:%s')
+            </if>
+            <if test="p.endTime != null and p.endTime != ''">
+                and ac.updated_time &lt;= STR_TO_DATE(CONCAT(#{p.endTime,jdbcType=VARCHAR}, ' 23:59:59'), '%Y-%m-%d %H:%i:%s')
+            </if>
+        </where>
+        order by ac.updated_time desc
+    </select>
+</mapper>

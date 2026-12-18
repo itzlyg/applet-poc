@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.access.mapper.UserMfaInfoMapper">
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        mi.id, mi.user_id, mi.mfa_enable, mi.secret_sey, mi.tenant_id, mi.remark, mi.updated_by, mi.updated_time, mi.created_by, mi.created_time
+    </sql>
+
+    <select id="userMfaByUid" parameterType="cn.sinozg.applet.biz.access.vo.request.UserMfaByUidRequest" resultType="cn.sinozg.applet.biz.access.entity.UserMfaInfo">
+        select mi.id, mi.user_id, mi.mfa_enable, mi.secret_sey, mi.tenant_id from sys_user_mfa_info mi
+        <where>
+            <if test="p.uid != null and p.uid != ''">
+                and mi.user_id = #{p.uid,jdbcType=VARCHAR}
+            </if>
+            <if test="p.mfaEnable != null and p.mfaEnable != ''">
+                and ac.mfa_enable = #{p.mfaEnable,jdbcType=VARCHAR}
+            </if>
+        </where>
+    </select>
+
+</mapper>
