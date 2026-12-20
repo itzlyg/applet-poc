@@ -17,19 +17,41 @@
 
 package cn.sinozg.applet.biz.kafka.vo.model;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import lombok.Data;
+
 /**
- *
+ * Kafka消息的 包装类
  * @author xieyubin
- * @since 2026-12-16 22:06:58
+ * @since 2026-12-19 20:46:01
  */
-public record KafkaSendResult (String topic, String messageId, String type) {
+@Data
+public class KafkaMessageParams<T> {
+    /** 存储 */
+    private String id;
 
-    public static KafkaSendResult of (String topic, String messageId, String type) {
-        return new KafkaSendResult(topic, messageId, type);
-    }
+    /** topic **/
+    private String topic;
 
-    public static KafkaSendResult of (String topic, String messageId, boolean partition) {
-        return new KafkaSendResult(topic, messageId, partition ? "分区" : "普通");
-    }
+    /** 延迟时间 毫秒 */
+    private long delay;
 
+    /** 业务ID 用于分区 */
+    private String bizId;
+
+    /** 业务类型 */
+    private String bizType;
+
+    /** 租户id */
+    private String tenantId;
+
+    /** token */
+    private String token;
+
+    /** 用户id */
+    private String uid;
+
+    /** 要发送的消息 */
+    @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS)
+    private T message;
 }

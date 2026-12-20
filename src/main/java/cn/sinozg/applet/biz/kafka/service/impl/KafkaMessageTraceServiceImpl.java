@@ -3,13 +3,17 @@ package cn.sinozg.applet.biz.kafka.service.impl;
 import cn.sinozg.applet.biz.kafka.entity.KafkaMessageTrace;
 import cn.sinozg.applet.biz.kafka.mapper.KafkaMessageTraceMapper;
 import cn.sinozg.applet.biz.kafka.service.KafkaMessageTraceService;
-import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageEntity;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageParams;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaResult;
 import cn.sinozg.applet.common.constant.Constants;
+import cn.sinozg.applet.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
-import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.springframework.stereotype.Service;
@@ -29,46 +33,58 @@ public class KafkaMessageTraceServiceImpl extends ServiceImpl<KafkaMessageTraceM
 
     /**
      * 记录消息发送前的轨迹
-     *
-     * @param message 消息实体
-     * @param topic 主题
      * @return 消息轨迹ID
      */
     @Override
-    public String recordBeforeSend(KafkaMessageEntity message, String topic) {
-        Objects.requireNonNull(message, "消息实体不能为空");
-        KafkaMessageTrace trace = new KafkaMessageTrace();
-        trace.setMessageId(message.getMessageId());
-        trace.setTopic(topic);
-        trace.setBizType(message.getBizType());
-        trace.setBizId(message.getBizId());
-        trace.setContent(message.getContent());
-        // 待发送
-        trace.setSendStatus(Constants.STATUS_00);
-        mapper.insert(trace);
-        log.info("记录消息发送前轨迹，消息ID：{}，轨迹ID：{} ", message.getMessageId(), trace.getId());
-        return trace.getId();
+    public void recordBeforeSend(List<KafkaMessageParams<?>> list) {
+        if (CollectionUtils.isEmpty(list)) {
+            return;
+        }
+        List<KafkaMessageTrace> saveList = new ArrayList<>();
+        for (KafkaMessageParams<?> p : list) {
+            KafkaMessageTrace trace = new KafkaMessageTrace();
+            trace.setMessageId(p.getId());
+            trace.setTopic(p.getTopic());
+            trace.setBizType(p.getBizType());
+            trace.setBizId(p.getBizId());
+            trace.setContent(JsonUtil.toJson(p.getMessage()));
+            // 待发送
+            trace.setSendStatus(Constants.STATUS_00);
+            saveList.add(trace);
+        }
+        this.saveBatch(saveList);
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void recordSend(String messageId, Integer partition, Long offset, String errorMsg) {
-        KafkaMessageTrace trace = infoByMsgId(messageId);
-        if (trace == null) {
+    public void recordSend(List<KafkaResult> list) {
+        if (CollectionUtils.isEmpty(list)) {
             return;
         }
-        boolean success = StringUtils.isBlank(errorMsg) && partition != null;
-        trace.setSendTime(LocalDateTime.now());
-        // 发送成功
-        trace.setSendStatus(success ? Constants.STATUS_01 : Constants.STATUS_02);
-        if (success) {
-            trace.setSendPartition(partition);
-            trace.setSendOffset(offset);
-        } else {
-            trace.setSendErrorMsg(errorMsg);
+        List<KafkaMessageTrace> updateList = new ArrayList<>();
+        for (KafkaResult result : list) {
+            if (result == null) {
+                continue;
+            }
+            KafkaMessageTrace trace = infoByMsgId(result.getId());
+            if (trace == null) {
+                continue;
+            }
+            KafkaMessageTrace update = new KafkaMessageTrace();
+            update.setSendTime(LocalDateTime.now());
+            // 发送成功
+            update.setSendStatus(result.isSuccess() ? Constants.STATUS_01 : Constants.STATUS_02);
+            if (result.isSuccess()) {
+                update.setSendPartition(result.getPartition());
+                update.setSendOffset(result.getOffset());
+            } else {
+                update.setSendErrorMsg(result.getError());
+            }
+            log.info("记录消息发送{}轨迹，消息ID：{}", result.isSuccess() ? "成功" : "失败", result.getId());
+            updateList.add(update);
         }
-        mapper.updateById(trace);
-        log.info("记录消息发送{}轨迹，消息ID：{}", success ? "成功" : "失败", messageId);
+        if (CollectionUtils.isNotEmpty(updateList)) {
+            this.updateBatchById(updateList);
+        }
     }
 
     @Override

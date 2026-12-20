@@ -19,6 +19,7 @@ package cn.sinozg.applet.biz.kafka.config;
 
 import cn.sinozg.applet.biz.kafka.constant.KafkaConstant;
 import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageEntity;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageParams;
 import java.util.HashMap;
 import java.util.Map;
 import javax.sql.DataSource;
@@ -46,6 +47,8 @@ import org.springframework.kafka.listener.ContainerProperties;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.kafka.transaction.KafkaTransactionManager;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 
 /**
  * Kafka配置类<br/>
@@ -108,7 +111,7 @@ public class KafkaConfig {
      * @return 事务生产者工厂
      */
     @Bean
-    public ProducerFactory<String, KafkaMessageEntity> transactionalProducerFactory() {
+    public ProducerFactory<String, KafkaMessageParams<?>> transactionalProducerFactory() {
         Map<String, Object> configProps = new HashMap<>();
         configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, KafkaConstant.SERVERS);
         configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
@@ -121,26 +124,26 @@ public class KafkaConfig {
         configProps.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, KafkaConstant.TRANSACTION_ID_PREFIX);
         configProps.put(ProducerConfig.PARTITIONER_CLASS_CONFIG, BusinessIdPartitioner.class.getName());
 
-        DefaultKafkaProducerFactory<String, KafkaMessageEntity> factory = new DefaultKafkaProducerFactory<>(configProps);
+        DefaultKafkaProducerFactory<String, KafkaMessageParams<?>> factory = new DefaultKafkaProducerFactory<>(configProps);
         // 开启事务支持
         factory.transactionCapable();
         return factory;
     }
 
     @Bean
-    public ConsumerFactory<String, KafkaMessageEntity> consumerFactory() {
+    public ConsumerFactory<String, KafkaMessageParams<?>> consumerFactory() {
         Map<String, Object> configProps = new HashMap<>();
         configProps.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KafkaConstant.SERVERS);
         configProps.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        configProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JacksonJsonDeserializer.class);
+        configProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, KafkaJacksonDeserializer.class);
         // 关闭自动提交，由业务代码手动提交消费偏移量
         configProps.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
         // 当没有已提交的消费偏移量时，从最早的消息开始消费
         configProps.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         // 核心修复：只消费已提交（COMMIT）的事务消息，丢弃/跳过未提交或已中止（ABORT）的事务消息
         configProps.put(ConsumerConfig.ISOLATION_LEVEL_CONFIG, "read_committed");
-//        ConsumerConfig.SHARE_ACKNOWLEDGEMENT_MODE_CONFIG
-        configProps.put(JacksonJsonDeserializer.VALUE_DEFAULT_TYPE, KafkaMessageEntity.class);
+        // ConsumerConfig.SHARE_ACKNOWLEDGEMENT_MODE_CONFIG
+        configProps.put(JacksonJsonDeserializer.VALUE_DEFAULT_TYPE, KafkaMessageParams.class);
 
         configProps.put(JacksonJsonDeserializer.TRUSTED_PACKAGES, "*");
         return new DefaultKafkaConsumerFactory<>(configProps);
@@ -152,8 +155,8 @@ public class KafkaConfig {
      * @return 监听
      */
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, KafkaMessageEntity> kafkaListenerContainerFactory(ConsumerFactory<String, KafkaMessageEntity> cf) {
-        ConcurrentKafkaListenerContainerFactory<String, KafkaMessageEntity> factory = new ConcurrentKafkaListenerContainerFactory<>();
+    public ConcurrentKafkaListenerContainerFactory<String, KafkaMessageParams<?>> kafkaListenerContainerFactory(ConsumerFactory<String, KafkaMessageParams<?>> cf) {
+        ConcurrentKafkaListenerContainerFactory<String, KafkaMessageParams<?>> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(cf);
         factory.setBatchListener(true);
         factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.MANUAL_IMMEDIATE);
@@ -166,8 +169,8 @@ public class KafkaConfig {
      * @return 事务Kafka模板
      */
     @Bean
-    public KafkaTemplate<String, KafkaMessageEntity> kafkaTemplate() {
-        KafkaTemplate<String, KafkaMessageEntity> template = new KafkaTemplate<>(transactionalProducerFactory());
+    public KafkaTemplate<String, KafkaMessageParams<?>> kafkaTemplate() {
+        KafkaTemplate<String, KafkaMessageParams<?>> template = new KafkaTemplate<>(transactionalProducerFactory());
         template.setAllowNonTransactional(true);
         return template;
     }
@@ -189,7 +192,7 @@ public class KafkaConfig {
      * @return Kafka事务管理器
      */
     @Bean
-    public KafkaTransactionManager<String, KafkaMessageEntity> kafkaTransactionManager() {
+    public KafkaTransactionManager<String, KafkaMessageParams<?>> kafkaTransactionManager() {
         return new KafkaTransactionManager<>(transactionalProducerFactory());
     }
 
@@ -209,5 +212,16 @@ public class KafkaConfig {
                 .maxRetries(3).build();
         retryTemplate.setRetryPolicy(retryPolicy);
         return retryTemplate;
+    }
+
+    private JsonMapper createKafkaJsonMapper() {
+        BasicPolymorphicTypeValidator validator =
+                BasicPolymorphicTypeValidator.builder()
+                        .allowIfSubType(KafkaMessageEntity.class.getPackageName())
+                        .build();
+
+        return JsonMapper.builder()
+                .polymorphicTypeValidator(validator)
+                .build();
     }
 }

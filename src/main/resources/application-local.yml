@@ -25,6 +25,9 @@ springdoc:
 
 app:
   openapi: true
+  modbus-host: 127.0.0.1
+  modbus-port: 502
+  rocks-path: /Users/xieyubin/temp/rocks
   api-url:
     wrapper-enable: true
   mt:

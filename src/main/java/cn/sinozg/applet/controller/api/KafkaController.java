@@ -72,7 +72,7 @@ public class KafkaController {
     @Operation(summary = "发送普通消息", description = "发送到普通主题的消息")
     public BaseResponse<String> sendNormalMessage(@RequestBody @Valid BaseRequest<KafkaSendRequest> request) {
         KafkaSendRequest params = MsgUtil.params(request);
-        String messageId = kafkaService.sendMessage(params, false);
+        String messageId = kafkaService.sendMessage(params, null, false);
         return MsgUtil.ok(messageId);
     }
 
@@ -80,7 +80,7 @@ public class KafkaController {
     @Operation(summary = "发送分区消息", description = "发送到分区主题的消息，相同业务ID的消息会被发送到同一分区")
     public BaseResponse<String> sendPartitionMessage(@RequestBody @Valid BaseRequest<KafkaSendRequest> request) {
         KafkaSendRequest params = MsgUtil.params(request);
-        String messageId = kafkaService.sendMessage(params, true);
+        String messageId = kafkaService.sendMessage(params, params.getBizId(), true);
         return MsgUtil.ok(messageId);
     }
 

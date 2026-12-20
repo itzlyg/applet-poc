@@ -32,7 +32,7 @@ public interface KafkaService {
 
     List<KafkaTopicDetailResponse> topicDetail(String topic);
 
-    String sendMessage(KafkaSendRequest params, boolean partition);
+    String sendMessage(KafkaSendRequest params, String bizId, boolean partition);
 
     String sendTransactionalMessage(KafkaSendRequest params);
 }

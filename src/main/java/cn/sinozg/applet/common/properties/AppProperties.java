@@ -14,4 +14,8 @@ import org.springframework.stereotype.Component;
 @Component
 @ConfigurationProperties(prefix = Constants.APP_PREFIX)
 public class AppProperties {
+
+    private String modbusHost;
+    private Integer modbusPort;
+    private String rocksPath;
 }

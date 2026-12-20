@@ -22,6 +22,7 @@
 		<protobuf.version>4.36.2</protobuf.version>
 
 		<rng.version>1.7</rng.version>
+		<rocksdb.version>11.14.0</rocksdb.version>
 	</properties>
 
 	<dependencies>
@@ -77,6 +78,11 @@
 			<groupId>com.google.protobuf</groupId>
 			<artifactId>protobuf-java</artifactId>
 			<version>${protobuf.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.rocksdb</groupId>
+			<artifactId>rocksdbjni</artifactId>
+			<version>${rocksdb.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>cn.sinozg.applet</groupId>

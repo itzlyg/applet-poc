@@ -9,7 +9,4 @@ public class Constants extends BaseConstants {
 
     public static final String STATUS_03 = "03";
     public static final String STATUS_04 = "04";
-
-    public static final String MODBUS_IP = "127.0.0.1";
-    public static final int MODBUS_PORT = 502;
 }

@@ -17,8 +17,8 @@
 
 package cn.sinozg.applet.biz.modbus;
 
-import cn.sinozg.applet.common.constant.Constants;
 import cn.sinozg.applet.common.exception.AppException;
+import cn.sinozg.applet.common.properties.AppProperties;
 import cn.sinozg.applet.common.runner.BaseScheduling;
 import cn.sinozg.applet.modbus.factory.ModbusFactory;
 import cn.sinozg.applet.modbus.model.ReadBySection;
@@ -29,6 +29,7 @@ import java.util.Arrays;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 /**
@@ -41,9 +42,12 @@ import org.springframework.stereotype.Component;
 public class ScheduledModbus extends BaseScheduling {
 
     @Resource
+    private AppProperties app;
+
+    @Resource
     private ModbusProperties mp;
 
-    public static final String ID = ModbusUtil.modbusKey(Constants.MODBUS_IP, Constants.MODBUS_PORT);
+    public static String id;
 
     @Override
     public void setParams() {
@@ -72,7 +76,7 @@ public class ScheduledModbus extends BaseScheduling {
             for (int i = 0; i < 12; i++) {
                 registers[i] = v + i;
             }
-            boolean ok = ModbusFactory.getInstance().write(ID, 1, 1, registers);
+            boolean ok = ModbusFactory.getInstance().write(getId(), 1, 1, registers);
             log.info("写入的数据为：{}, 是否成功:{}", v, ok);
         } catch (Exception e) {
             throw new AppException(e);
@@ -83,10 +87,17 @@ public class ScheduledModbus extends BaseScheduling {
         ReadBySection section = new ReadBySection(0, 13);
         List<ReadBySection> list = List.of(section);
         try {
-            return ModbusFactory.getInstance().read(1, ID, list);
+            return ModbusFactory.getInstance().read(1, getId(), list);
         } catch (Exception e) {
             log.error("上报信息错误", e);
         }
         return null;
+    }
+
+    private String getId() {
+        if (StringUtils.isBlank(id)) {
+            id = ModbusUtil.modbusKey(app.getModbusHost(), app.getModbusPort());
+        }
+        return id;
     }
 }

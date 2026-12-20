@@ -17,8 +17,11 @@
 
 package cn.sinozg.applet.biz.kafka.scheduled;
 
-import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageEntity;
+import cn.sinozg.applet.biz.kafka.service.KafkaProducerService;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageParams;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaResult;
 import cn.sinozg.applet.common.utils.AppletUtil;
+import cn.sinozg.applet.common.utils.PojoUtil;
 import jakarta.annotation.Resource;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -26,16 +29,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
-import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.kafka.core.ConsumerFactory;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.SendResult;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -54,10 +53,10 @@ public class KafkaScheduling {
     private static final String CLIENT_ID_SUFFIX = "migrate-service";
 
     @Resource
-    private KafkaTemplate<String, KafkaMessageEntity> kafkaTemplate;
+    private KafkaProducerService kafkaProducerService;
 
     @Resource
-    private ConsumerFactory<String, KafkaMessageEntity> consumerFactory;
+    private ConsumerFactory<String, KafkaMessageParams<?>> consumerFactory;
     /**
      * 迁移积压消息 一分钟
      */
@@ -65,8 +64,8 @@ public class KafkaScheduling {
     public void migrateBacklogMessages() {
         log.info("开始迁移积压消息，源主题：{}，目标主题：{}", SOURCE_TOPIC, TARGET_TOPIC);
         // 创建临时消费者
-        try (KafkaConsumer<String, KafkaMessageEntity> consumer =
-                     (KafkaConsumer<String, KafkaMessageEntity>) consumerFactory.createConsumer(CONSUMER_GROUP, CLIENT_ID_SUFFIX)) {
+        try (KafkaConsumer<String, KafkaMessageParams<?>> consumer =
+                     (KafkaConsumer<String, KafkaMessageParams<?>>) consumerFactory.createConsumer(CONSUMER_GROUP, CLIENT_ID_SUFFIX)) {
             // 订阅源主题
             consumer.subscribe(Collections.singleton(SOURCE_TOPIC));
             // 触发分区分配
@@ -79,6 +78,7 @@ public class KafkaScheduling {
             Map<TopicPartition, Long> endOffsets = consumer.endOffsets(partitions);
             // 从各分区最早的偏移量开始消费
             consumer.seekToBeginning(partitions);
+            KafkaMessageParams<?> params;
             while (true) {
                 // 检查所有分区是否已经到达迁移截止位置
                 boolean finished = partitions.stream()
@@ -86,20 +86,21 @@ public class KafkaScheduling {
                 if (finished) {
                     break;
                 }
-                ConsumerRecords<String, KafkaMessageEntity> records = consumer.poll(Duration.ofMillis(1000));
+                ConsumerRecords<String, KafkaMessageParams<?>> records = consumer.poll(Duration.ofMillis(1000));
                 // 暂时没有消息时继续等待，不提前结束迁移
                 if (records.isEmpty()) {
                     continue;
                 }
                 // 批量发送
-                List<CompletableFuture<SendResult<String, KafkaMessageEntity>>> futures = new ArrayList<>(records.count());
+                List<KafkaMessageParams<?>> list = new ArrayList<>(records.count());
                 // 批量发送到目标主题
-                for (ConsumerRecord<String, KafkaMessageEntity> record : records) {
-                    futures.add(kafkaTemplate.send(new ProducerRecord<>(TARGET_TOPIC, record.key(), record.value())));
+                for (ConsumerRecord<String, KafkaMessageParams<?>> record : records) {
+                    params = record.value();
+                    params.setTopic(TARGET_TOPIC);
+                    list.add(params);
                 }
-                // 等待本批次所有消息发送完成
-                CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new)).join();
-                log.info("已迁移消息：{}条", futures.size());
+                List<KafkaResult> results = kafkaProducerService.send(PojoUtil.cast(list), false);
+                log.info("已迁移消息：{}条", results.size());
                 // 手动提交偏移量
                 consumer.commitSync();
                 // 控制迁移速度，避免影响正常业务

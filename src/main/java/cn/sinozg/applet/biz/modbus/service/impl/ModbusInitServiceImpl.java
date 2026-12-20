@@ -17,12 +17,13 @@
 
 package cn.sinozg.applet.biz.modbus.service.impl;
 
-import cn.sinozg.applet.common.constant.Constants;
+import cn.sinozg.applet.common.properties.AppProperties;
 import cn.sinozg.applet.modbus.model.DbDeviceBus;
 import cn.sinozg.applet.modbus.model.DbDeviceModbus;
 import cn.sinozg.applet.modbus.model.DbDeviceRegister;
 import cn.sinozg.applet.modbus.model.DbDeviceSlave;
 import cn.sinozg.applet.modbus.service.ModbusDataService;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -35,12 +36,16 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class ModbusInitServiceImpl implements ModbusDataService {
+
+    @Resource
+    private AppProperties app;
+
     @Override
     public List<DbDeviceModbus> loadModbusConfigs() {
         DbDeviceModbus modbus = new DbDeviceModbus();
         List<DbDeviceBus> list = new ArrayList<>();
-        modbus.setIp(Constants.MODBUS_IP);
-        modbus.setPort(Constants.MODBUS_PORT);
+        modbus.setIp(app.getModbusHost());
+        modbus.setPort(app.getModbusPort());
         DbDeviceBus bs = new DbDeviceBus();
         bs.setBus(1);
         bs.setPollInterval(10L);

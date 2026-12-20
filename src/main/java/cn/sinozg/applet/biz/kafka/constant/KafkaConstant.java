@@ -38,6 +38,9 @@ public class KafkaConstant {
      */
     public static final String TRANSACTIONAL_TOPIC = "transactional_topic";
 
+    /** 延迟消息主题 **/
+    public static final String TOPIC_DELAY_MSG = "delay_topic";
+
     /**
      * 死信主题
      */

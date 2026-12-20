@@ -17,8 +17,8 @@
 
 package cn.sinozg.applet.biz.kafka.service;
 
-import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageEntity;
-import cn.sinozg.applet.biz.kafka.vo.model.KafkaTransactionalParams;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageParams;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaResult;
 import java.util.List;
 
 /**
@@ -27,17 +27,22 @@ import java.util.List;
  * @since 2026-12-15 22:50:20
  */
 public interface KafkaProducerService {
-    /**
-     * 发送普通、分区消息
-     * @param topic 主题名称
-     * @param message 消息实体
-     * @param partition 分区
-     */
-    void sendMessage(String topic, KafkaMessageEntity message, boolean partition);
+
+    <T> KafkaResult send(T params, String topic);
+
+    <T> KafkaResult send(T params, String topic, Long delay);
+
+    <T> List<KafkaResult> send(List<T> ts, String topic, Long delay);
+
+    <T> KafkaResult send(KafkaMessageParams<T> params);
+
+    <T> List<KafkaResult> send(List<KafkaMessageParams<T>> list, boolean transactional);
 
     /**
-     * 模拟消息发送 多个消息的事物
-     * @param list 集合
+     * 重试的方式发送消息
+     * @param params 参数
+     * @param retry 重试次数
+     * @return 是否成功
      */
-    void sendTransactionalMessage(List<KafkaTransactionalParams> list);
+    boolean sendMessage(KafkaMessageParams<?> params, int retry);
 }

@@ -17,17 +17,20 @@
 
 package cn.sinozg.applet.biz.kafka.service.impl;
 
+import cn.sinozg.applet.biz.kafka.MqUtil;
 import cn.sinozg.applet.biz.kafka.constant.KafkaConstant;
+import cn.sinozg.applet.biz.kafka.service.KafkaMessageTraceService;
 import cn.sinozg.applet.biz.kafka.service.KafkaProducerService;
 import cn.sinozg.applet.biz.kafka.service.KafkaService;
 import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageEntity;
-import cn.sinozg.applet.biz.kafka.vo.model.KafkaTransactionalParams;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageParams;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaParams;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaResult;
 import cn.sinozg.applet.biz.kafka.vo.request.KafkaSendRequest;
 import cn.sinozg.applet.biz.kafka.vo.response.KafkaTopicDetailResponse;
 import cn.sinozg.applet.common.exception.AppException;
-import cn.sinozg.applet.common.utils.SnowFlake;
+import cn.sinozg.applet.common.utils.PojoUtil;
 import jakarta.annotation.Resource;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -42,6 +45,7 @@ import org.apache.kafka.common.Node;
 import org.apache.kafka.common.TopicPartitionInfo;
 import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  *
@@ -57,6 +61,9 @@ public class KafkaServiceImpl implements KafkaService {
 
     @Resource
     private KafkaProducerService kafkaProducerService;
+
+    @Resource
+    private KafkaMessageTraceService messageTraceService;
 
     @Override
     public List<String> topicList() {
@@ -89,33 +96,47 @@ public class KafkaServiceImpl implements KafkaService {
     }
 
     @Override
-    public String sendMessage(KafkaSendRequest params, boolean partition) {
-        String topicName = partition ? KafkaConstant.PARTITION_TOPIC : KafkaConstant.NORMAL_TOPIC;
+    public String sendMessage(KafkaSendRequest params, String bizId, boolean partition) {
+        String topic = partition ? KafkaConstant.PARTITION_TOPIC : KafkaConstant.NORMAL_TOPIC;
         KafkaMessageEntity entity = createEntity(params);
-        kafkaProducerService.sendMessage(topicName, entity, partition);
-        log.info("分区 {} 消息发送成功，消息ID：{}", partition , entity.getMessageId());
-        return entity.getMessageId();
+        KafkaMessageParams<KafkaMessageEntity> kmp = MqUtil.buildParams(entity, KafkaParams.ofBiz(topic, bizId));
+        // 记录消息发送前的轨迹
+        messageTraceService.recordBeforeSend(List.of(kmp));
+        String messageId = kmp.getId();
+        log.info("发送Kafka分区消息，主题：{}，消息ID：{}，业务ID：{}，业务类型：{}", topic, messageId, bizId, kmp.getBizType());
+        KafkaResult result = kafkaProducerService.send(kmp);
+        log.info("分区 {} 消息发送成功，消息ID：{}", partition, kmp.getId());
+        messageTraceService.recordSend(List.of(result));
+        return kmp.getId();
     }
 
+    /**
+     * 发送事务消息<br/>
+     * 主要场景是多个消息发送的时候，有事物。保证事物的前提是必须使用同一个 OperationsCallback<br/>
+     * 测试数据库和kafka 合在一起的事物，默认为数据库的事物，kafka的事物通过executeInTransaction 实现，进而同时保证2个事物都成功
+     * @param params 消息集合
+     */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public String sendTransactionalMessage(KafkaSendRequest params){
-        List<KafkaTransactionalParams> list = new ArrayList<>();
+        List<KafkaMessageEntity> list = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             KafkaMessageEntity entity = createEntity(params);
             entity.setExtra(entity.getExtra() + "<>" + i);
-            list.add(new KafkaTransactionalParams(null, entity));
+            list.add(entity);
         }
-        kafkaProducerService.sendTransactionalMessage(list);
+        String topic = KafkaConstant.TRANSACTIONAL_TOPIC;
+        List<KafkaMessageParams<KafkaMessageEntity>> kmp = MqUtil.buildParams(list, KafkaParams.of(topic, params.getBizId(), params.getBizType(), null));
+        // 记录消息发送前的轨迹
+        messageTraceService.recordBeforeSend(PojoUtil.cast(kmp));
+        List<KafkaResult> result = kafkaProducerService.send(kmp, true);
+        messageTraceService.recordSend(result);
         return null;
     }
 
     private KafkaMessageEntity createEntity(KafkaSendRequest params) {
         KafkaMessageEntity message = new KafkaMessageEntity();
-        message.setMessageId(SnowFlake.genId());
         message.setContent(params.getContent());
-        message.setBizId(params.getBizId());
-        message.setBizType(params.getBizType());
-        message.setCreateTime(LocalDateTime.now());
         message.setExtra(params.getExtra());
         return message;
     }

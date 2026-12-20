@@ -17,7 +17,7 @@
 
 package cn.sinozg.applet.biz.kafka.config;
 
-import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageEntity;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageParams;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +52,7 @@ public class BusinessIdPartitioner implements Partitioner {
         // 获取主题的所有分区
         List<PartitionInfo> partitions = cluster.partitionsForTopic(topic);
         int numPartitions = partitions.size();
-        if (!(value instanceof KafkaMessageEntity me)) {
+        if (!(value instanceof KafkaMessageParams<?> me)) {
             throw new InvalidRecordException("消息必须是KafkaMessageEntity类型");
         }
         String bizId = me.getBizId();

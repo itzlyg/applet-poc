@@ -1,8 +1,10 @@
 package cn.sinozg.applet.biz.kafka.service;
 
 import cn.sinozg.applet.biz.kafka.entity.KafkaMessageTrace;
-import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageEntity;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageParams;
+import cn.sinozg.applet.biz.kafka.vo.model.KafkaResult;
 import com.baomidou.mybatisplus.spring.service.IService;
+import java.util.List;
 
 /**
  * Kafka消息轨迹 服务类
@@ -13,19 +15,14 @@ public interface KafkaMessageTraceService extends IService<KafkaMessageTrace> {
 
     /**
      * 记录消息发送前的轨迹
-     * @param message 消息实体
-     * @param topic 主题
-     * @return 消息轨迹ID
+     * @param messages 集合
      */
-    String recordBeforeSend(KafkaMessageEntity message, String topic);
+    void recordBeforeSend(List<KafkaMessageParams<?>> messages);
     /**
-     * 记录消息发送成功的轨迹
-     * @param messageId 消息ID
-     * @param partition 分区
-     * @param offset 偏移量
-     * @param errorMsg 错误信息
+     * 记录发送
+     * @param list 集合
      */
-    void recordSend(String messageId, Integer partition, Long offset, String errorMsg);
+    void recordSend(List<KafkaResult> list);
 
     /**
      * 记录消息消费的轨迹

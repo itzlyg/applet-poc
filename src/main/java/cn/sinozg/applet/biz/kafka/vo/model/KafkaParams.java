@@ -17,24 +17,25 @@
 
 package cn.sinozg.applet.biz.kafka.vo.model;
 
-import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 /**
  *
  * @author xieyubin
- * @since 2026-12-17 17:23:22
+ * @since 2026-12-20 14:03:23
  */
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class KafkaTransactionalParams {
+public record KafkaParams(String topic, String bizId, String bizType, Long delay) {
 
-    @Schema(description = "主题")
-    private String topic;
+    public static KafkaParams of(String topic) {
+        return of(topic, null);
+    }
 
-    @Schema(description = "消息")
-    private KafkaMessageEntity message;
+    public static KafkaParams ofBiz(String topic, String bizId) {
+        return of(topic, bizId, null, null);
+    }
+    public static KafkaParams of(String topic, Long delay) {
+        return of(topic, null, null, delay);
+    }
+
+    public static KafkaParams of(String topic, String bizId, String bizType, Long delay) {
+        return new KafkaParams(topic, bizId, bizType, delay);
+    }
 }

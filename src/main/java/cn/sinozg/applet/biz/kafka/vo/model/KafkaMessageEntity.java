@@ -17,7 +17,6 @@
 
 package cn.sinozg.applet.biz.kafka.vo.model;
 
-import java.time.LocalDateTime;
 import lombok.Data;
 
 /**
@@ -27,30 +26,11 @@ import lombok.Data;
  */
 @Data
 public class KafkaMessageEntity {
-    /**
-     * 消息ID
-     */
-    private String messageId;
 
     /**
      * 消息内容
      */
     private String content;
-
-    /**
-     * 业务类型
-     */
-    private String bizType;
-
-    /**
-     * 业务ID，用于分区策略
-     */
-    private String bizId;
-
-    /**
-     * 创建时间
-     */
-    private LocalDateTime createTime;
 
     /**
      * 扩展字段，用于存储额外信息

@@ -1,16 +1,17 @@
 package cn.sinozg.applet.biz.system.service.impl;
 
+import cn.sinozg.applet.biz.kafka.scheduled.DelayMsgTransferTask;
 import cn.sinozg.applet.biz.system.service.DictDataService;
 import cn.sinozg.applet.common.core.model.DictDataVo;
 import cn.sinozg.applet.common.service.FrameworkInitDataService;
 import cn.sinozg.applet.common.utils.DictUtil;
+import cn.sinozg.applet.common.utils.ThreadPool;
 import jakarta.annotation.Resource;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 需要启动后加载到系统缓存的方法
@@ -36,5 +37,10 @@ public class FrameworkInitDataServiceImpl implements FrameworkInitDataService {
         log.info("加载客户的数据字典信息！！");
         DictUtil.setDictCache(data);
         log.info("缓存标准数据成功！");
+    }
+
+    @Override
+    public void initSystemInfo() {
+        ThreadPool.execute(new DelayMsgTransferTask());
     }
 }
