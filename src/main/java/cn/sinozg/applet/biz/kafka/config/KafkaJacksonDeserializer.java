@@ -17,30 +17,16 @@
 
 package cn.sinozg.applet.biz.kafka.config;
 
-import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageEntity;
+import cn.sinozg.applet.common.utils.JsonUtils;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 
 /**
  *
  * @author xieyubin
- * @since 2026-12-20 20:34:52
+ * @since 2026-12-21 13:15:03
  */
-public class KafkaJacksonDeserializer<T> extends JacksonJsonDeserializer<T> {
-
+public class KafkaJacksonDeserializer <T> extends JacksonJsonDeserializer<T> {
     public KafkaJacksonDeserializer() {
-        super(createKafkaJsonMapper());
-    }
-
-    private static JsonMapper createKafkaJsonMapper() {
-        BasicPolymorphicTypeValidator validator =
-                BasicPolymorphicTypeValidator.builder()
-                        .allowIfSubType(KafkaMessageEntity.class.getPackageName())
-                        .build();
-
-        return JsonMapper.builder()
-                .polymorphicTypeValidator(validator)
-                .build();
+        super(JsonUtils.kafkaJackson());
     }
 }

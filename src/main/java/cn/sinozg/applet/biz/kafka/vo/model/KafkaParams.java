@@ -31,6 +31,7 @@ public record KafkaParams(String topic, String bizId, String bizType, Long delay
     public static KafkaParams ofBiz(String topic, String bizId) {
         return of(topic, bizId, null, null);
     }
+
     public static KafkaParams of(String topic, Long delay) {
         return of(topic, null, null, delay);
     }

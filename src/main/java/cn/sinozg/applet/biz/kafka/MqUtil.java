@@ -17,7 +17,6 @@
 
 package cn.sinozg.applet.biz.kafka;
 
-import cn.sinozg.applet.biz.kafka.constant.KafkaConstant;
 import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageParams;
 import cn.sinozg.applet.biz.kafka.vo.model.KafkaParams;
 import cn.sinozg.applet.common.exception.AppException;
@@ -66,9 +65,6 @@ public class MqUtil {
         String tid = null;
         boolean isDelay = kp.delay() != null && kp.delay() > 0;
         String topic = kp.topic();
-        if (isDelay) {
-            topic = KafkaConstant.TOPIC_DELAY_MSG;
-        }
         List<KafkaMessageParams<T>> params = new ArrayList<>();
         for (T t : list) {
             KafkaMessageParams<T> p = new KafkaMessageParams<>();

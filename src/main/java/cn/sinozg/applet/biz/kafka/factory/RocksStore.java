@@ -21,7 +21,7 @@ import cn.sinozg.applet.biz.kafka.vo.model.KafkaMessageParams;
 import cn.sinozg.applet.common.constant.Constants;
 import cn.sinozg.applet.common.function.ConsumerException;
 import cn.sinozg.applet.common.properties.AppProperties;
-import cn.sinozg.applet.common.utils.JsonUtil;
+import cn.sinozg.applet.common.utils.JsonUtils;
 import cn.sinozg.applet.common.utils.SpringUtil;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -159,7 +159,7 @@ public class RocksStore {
                     break;
                 }
                 String v = new String(iterator.value());
-                KafkaMessageParams<?> dto = JsonUtil.toPojo(v, KafkaMessageParams.class);
+                KafkaMessageParams<?> dto = JsonUtils.kafkaPojo(v, KafkaMessageParams.class);
                 list.add(dto);
             }
         } catch (Exception ignored) {

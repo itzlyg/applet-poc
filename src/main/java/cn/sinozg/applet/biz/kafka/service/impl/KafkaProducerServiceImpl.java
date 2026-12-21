@@ -70,25 +70,30 @@ public class KafkaProducerServiceImpl implements KafkaProducerService {
     }
 
     @Override
-    public <T> List<KafkaResult> send(List<T> list, String topic, Long delay) {
-        List<KafkaMessageParams<T>> params = MqUtil.buildParams(list, KafkaParams.of(topic, delay));
-        return send(params, false);
-    }
-
-    @Override
     public <T> KafkaResult send(KafkaMessageParams<T> params) {
         return sendMessage(params);
     }
 
     @Override
-    public <T> List<KafkaResult> send(List<KafkaMessageParams<T>> list, boolean transactional) {
+    public <T> List<KafkaResult> send(List<T> list, String topic, Long delay) {
+        List<KafkaMessageParams<T>> params = MqUtil.buildParams(list, KafkaParams.of(topic, delay));
+        return send(params, topic);
+    }
+
+    @Override
+    public <T> List<KafkaResult> send(List<KafkaMessageParams<T>> list, String topic) {
+        return send(list, topic, false);
+    }
+
+    @Override
+    public <T> List<KafkaResult> send(List<KafkaMessageParams<T>> list, String topic, boolean transactional) {
         if (CollectionUtils.isEmpty(list)) {
             return null;
         }
         if (transactional) {
-            return sendTransactional(list);
+            return sendTransactional(list, topic);
         } else {
-            return sendMessage(list);
+            return sendMessage(list, topic);
         }
     }
 
@@ -109,24 +114,29 @@ public class KafkaProducerServiceImpl implements KafkaProducerService {
      * @param <T> 数据
      */
     private <T> KafkaResult sendMessage(KafkaMessageParams<T> params) {
-        List<KafkaResult> list = sendMessage(List.of(params));
+        List<KafkaResult> list = sendMessage(List.of(params), null);
         return list.getFirst();
     }
 
     /**
      * 批量发送消息
      * @param params 参数集合
+     * @param topic 主题
      * @return 返回结果
      * @param <T> 类型
      */
-    private <T> List<KafkaResult> sendMessage(List<KafkaMessageParams<T>> params) {
+    private <T> List<KafkaResult> sendMessage(List<KafkaMessageParams<T>> params, String topic) {
         List<CompletableFuture<KafkaResult>> futures = new ArrayList<>(params.size());
         CompletableFuture<SendResult<String, KafkaMessageParams<?>>> future;
+        String sendTopic = topic;
         for (KafkaMessageParams<T> record : params) {
+            if (StringUtils.isBlank(sendTopic)) {
+                sendTopic = record.getTopic();
+            }
             if (StringUtils.isBlank(record.getBizId())) {
-                future = kafkaTemplate.send(record.getTopic(), record);
+                future = kafkaTemplate.send(sendTopic, record);
             } else {
-                future = kafkaTemplate.send(record.getTopic(), record.getBizId(), record);
+                future = kafkaTemplate.send(sendTopic, record.getBizId(), record);
             }
             // 如果此处不需要返回结果，直接可以不处理handle
             futures.add(future.handle((result, ex) -> sendResult(record.getId(), record.getTopic(), result, ex)));
@@ -139,18 +149,19 @@ public class KafkaProducerServiceImpl implements KafkaProducerService {
     /**
      * 使用事物的方式批量发送消息
      * @param params 消息集合
+     * @param topic 主题
      * @return 返回集合
      * @param <T> 类型
      */
-    private <T> List<KafkaResult> sendTransactional(List<KafkaMessageParams<T>> params){
+    private <T> List<KafkaResult> sendTransactional(List<KafkaMessageParams<T>> params, String topic) {
         return transactionalKafkaTemplate.executeInTransaction(ko -> {
             List<KafkaResult> list = new ArrayList<>();
             for (KafkaMessageParams<T> p : params) {
-                String topic = p.getTopic();
+                String sendTopic = StringUtils.defaultIfBlank(topic, p.getTopic());
                 KafkaResult kr;
                 try {
-                    SendResult<String, KafkaMessageParams<?>> result = ko.send(topic, p.getId(), p).get();
-                    kr = sendResult(p.getId(), topic, result, null);
+                    SendResult<String, KafkaMessageParams<?>> result = ko.send(sendTopic, p.getId(), p).get();
+                    kr = sendResult(p.getId(), sendTopic, result, null);
                 } catch (InterruptedException | ExecutionException | AppException e) {
                     Throwable cause = e;
                     if (e instanceof InterruptedException) {
@@ -168,6 +179,14 @@ public class KafkaProducerServiceImpl implements KafkaProducerService {
         });
     }
 
+    /**
+     * 异步发送消息后处理返回结果
+     * @param id 主键
+     * @param topic 主题
+     * @param result 返回结果
+     * @param ex 异常
+     * @return 包装返回对象
+     */
     private KafkaResult sendResult(String id, String topic, SendResult<String, KafkaMessageParams<?>> result, Throwable ex) {
         if (ex == null) {
             RecordMetadata rm = result.getRecordMetadata();

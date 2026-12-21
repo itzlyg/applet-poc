@@ -193,7 +193,7 @@ public class KafkaConsumerServiceImpl {
 
     @KafkaListener(topics = KafkaConstant.TOPIC_DELAY_MSG, groupId = KafkaConstant.TRANSACTIONAL_CONSUMER_GROUP)
     public void delayMessage(List<KafkaMessageParams<?>> records, Acknowledgment ack) {
-        log.info("事物 接收到批量消息，数量：{}", records.size());
+        log.info("延迟队列 接收到批量消息，数量：{}", records.size());
         Map<String, String> map = new IdentityHashMap<>();
         for (KafkaMessageParams<?> record : records) {
             KafkaMessageParams<?> params = toDelayParams(record);

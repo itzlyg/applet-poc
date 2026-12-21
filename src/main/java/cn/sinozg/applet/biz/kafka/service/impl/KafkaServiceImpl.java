@@ -29,6 +29,7 @@ import cn.sinozg.applet.biz.kafka.vo.model.KafkaResult;
 import cn.sinozg.applet.biz.kafka.vo.request.KafkaSendRequest;
 import cn.sinozg.applet.biz.kafka.vo.response.KafkaTopicDetailResponse;
 import cn.sinozg.applet.common.exception.AppException;
+import cn.sinozg.applet.common.utils.JsonUtil;
 import cn.sinozg.applet.common.utils.PojoUtil;
 import jakarta.annotation.Resource;
 import java.util.ArrayList;
@@ -96,6 +97,17 @@ public class KafkaServiceImpl implements KafkaService {
     }
 
     @Override
+    public void sendDelayMessage(KafkaSendRequest request) {
+        KafkaMessageEntity entity = createEntity(request);
+        // 延迟一分钟
+        log.info("发送延迟消息。。。");
+        Long delay = System.currentTimeMillis() + 60000L;
+        KafkaMessageParams<KafkaMessageEntity> kmp = MqUtil.buildParams(entity, KafkaParams.of(KafkaConstant.NORMAL_TOPIC, delay));
+        List<KafkaResult> results = kafkaProducerService.send(List.of(kmp), KafkaConstant.TOPIC_DELAY_MSG);
+        log.info("发送延迟消息 返回的结果为:{}", JsonUtil.toJson(results.getFirst()));
+    }
+
+    @Override
     public String sendMessage(KafkaSendRequest params, String bizId, boolean partition) {
         String topic = partition ? KafkaConstant.PARTITION_TOPIC : KafkaConstant.NORMAL_TOPIC;
         KafkaMessageEntity entity = createEntity(params);
@@ -129,7 +141,7 @@ public class KafkaServiceImpl implements KafkaService {
         List<KafkaMessageParams<KafkaMessageEntity>> kmp = MqUtil.buildParams(list, KafkaParams.of(topic, params.getBizId(), params.getBizType(), null));
         // 记录消息发送前的轨迹
         messageTraceService.recordBeforeSend(PojoUtil.cast(kmp));
-        List<KafkaResult> result = kafkaProducerService.send(kmp, true);
+        List<KafkaResult> result = kafkaProducerService.send(kmp, null, true);
         messageTraceService.recordSend(result);
         return null;
     }

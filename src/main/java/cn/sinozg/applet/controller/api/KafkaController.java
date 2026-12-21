@@ -84,6 +84,14 @@ public class KafkaController {
         return MsgUtil.ok(messageId);
     }
 
+    @PostMapping("/delay")
+    @Operation(summary = "测试延迟发送消息", description = "测试延迟发送消息")
+    public BaseResponse<String> sendDelayMessage(@RequestBody @Valid BaseRequest<KafkaSendRequest> request) {
+        KafkaSendRequest params = MsgUtil.params(request);
+        kafkaService.sendDelayMessage(params);
+        return MsgUtil.ok();
+    }
+
     @PostMapping("/transactional")
     @Operation(summary = "发送事务消息", description = "发送到事务主题的消息，支持事务特性")
     public BaseResponse<String> sendTransactionalMessage(@RequestBody @Valid BaseRequest<KafkaSendRequest> request) {

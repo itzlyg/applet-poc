@@ -99,7 +99,7 @@ public class KafkaScheduling {
                     params.setTopic(TARGET_TOPIC);
                     list.add(params);
                 }
-                List<KafkaResult> results = kafkaProducerService.send(PojoUtil.cast(list), false);
+                List<KafkaResult> results = kafkaProducerService.send(PojoUtil.cast(list),  null);
                 log.info("已迁移消息：{}条", results.size());
                 // 手动提交偏移量
                 consumer.commitSync();

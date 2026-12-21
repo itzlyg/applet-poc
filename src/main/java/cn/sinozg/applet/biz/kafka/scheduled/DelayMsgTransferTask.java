@@ -63,7 +63,7 @@ public class DelayMsgTransferTask implements Runnable {
                 }
                 RocksStore.batchDelete(idList);
             } catch (Exception e) {
-                log.error("转存rocksdb任务错误", e);
+                log.error("转存RocksDB任务错误", e);
             }
         }
         log.error("DelayMsgTransferTask 异常中断，需人工排查………………");

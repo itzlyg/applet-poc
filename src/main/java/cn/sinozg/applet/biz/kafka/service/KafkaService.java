@@ -32,6 +32,8 @@ public interface KafkaService {
 
     List<KafkaTopicDetailResponse> topicDetail(String topic);
 
+    void sendDelayMessage(KafkaSendRequest request);
+
     String sendMessage(KafkaSendRequest params, String bizId, boolean partition);
 
     String sendTransactionalMessage(KafkaSendRequest params);

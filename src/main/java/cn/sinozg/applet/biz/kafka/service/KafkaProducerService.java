@@ -32,11 +32,13 @@ public interface KafkaProducerService {
 
     <T> KafkaResult send(T params, String topic, Long delay);
 
-    <T> List<KafkaResult> send(List<T> ts, String topic, Long delay);
-
     <T> KafkaResult send(KafkaMessageParams<T> params);
 
-    <T> List<KafkaResult> send(List<KafkaMessageParams<T>> list, boolean transactional);
+    <T> List<KafkaResult> send(List<T> ts, String topic, Long delay);
+
+    <T> List<KafkaResult> send(List<KafkaMessageParams<T>> list, String topic);
+
+    <T> List<KafkaResult> send(List<KafkaMessageParams<T>> list, String topic, boolean transactional);
 
     /**
      * 重试的方式发送消息
