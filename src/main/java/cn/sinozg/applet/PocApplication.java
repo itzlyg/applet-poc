@@ -7,6 +7,7 @@ import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
@@ -18,8 +19,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @Slf4j
 @EnableOptLog
 @EnableScheduling
-@SpringBootApplication
 @MapperScan("cn.sinozg.applet.**.mapper")
+@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
 public class PocApplication extends SpringBootServletInitializer {
 
     static void main(String[] args) {

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.td.mapper.TdDdlMapper">
+
+    <select id="serverVersion" resultType="string">
+        SELECT SERVER_VERSION()
+    </select>
+    <!-- 幂等创建数据库，按需附带时间戳精度与数据保留天数 -->
+    <update id="createDatabaseIfNotExists">
+        CREATE DATABASE IF NOT EXISTS ${p.dbName}
+        <if test="p.precision != null and p.precision != ''">
+            PRECISION '${precision}'
+        </if>
+        <if test="p.keepDays != null">
+            KEEP ${keepDays}
+        </if>
+    </update>
+
+    <!-- 幂等删除数据库 -->
+    <update id="dropDatabaseIfExists">
+        DROP DATABASE IF EXISTS ${dbName}
+    </update>
+
+    <!-- 根据强类型 ColumnDef 与 TagDef 列表幂等创建超级表 -->
+    <update id="createStableIfNotExists">
+        CREATE STABLE IF NOT EXISTS ${p.stableName} (
+        <foreach collection="p.columns" item="col" separator=", ">${col}</foreach>
+        ) TAGS (<foreach collection="p.tags" item="tag" separator=", ">${tag}</foreach>)
+    </update>
+
+    <!-- 基于超级表幂等创建子表，TAG 值使用预编译占位符绑定 -->
+    <update id="createChildTableIfNotExists">
+        CREATE TABLE IF NOT EXISTS ${p.childTableName} USING ${p.stableName}
+        TAGS (
+            <foreach collection="p.tagValues" item="val" separator=", "> #{val}</foreach>
+        )
+    </update>
+
+    <!-- 为超级表新增时序列 -->
+    <update id="addStableColumns">
+        <foreach collection="p.names" item="col" separator=";">
+            ALTER STABLE ${p.stableName} ADD COLUMN ${col}
+        </foreach>
+    </update>
+
+    <!-- 删除超级表指定时序列 -->
+    <update id="dropStableColumns">
+        <foreach collection="p.names" item="col" separator=";">
+            ALTER STABLE ${p.stableName} DROP COLUMN ${col}
+        </foreach>
+    </update>
+
+    <update id="modifyStableColumn">
+        <foreach collection="p.names" item="col" separator=";">
+            ALTER STABLE ${p.stableName} MODIFY COLUMN ${col}
+        </foreach>
+    </update>
+
+    <!-- 为超级表新增 TAG -->
+    <update id="addStableTags">
+        <foreach collection="p.names" item="tag" separator=";">
+            ALTER STABLE ${p.stableName} ADD TAG ${tag}
+        </foreach>
+    </update>
+
+    <!-- 删除超级表指定 TAG -->
+    <update id="dropStableTags">
+        <foreach collection="p.names" item="tag" separator=";">
+            ALTER STABLE ${p.stableName} DROP TAG ${tag}
+        </foreach>
+    </update>
+
+    <update id="setChildTableTags">
+        ALTER TABLE ${p.childTableName} SET TAG
+        <foreach collection="p.tags" item="t" separator=", ">
+            ${t.key} = #{val}
+        </foreach>
+    </update>
+
+    <!-- 幂等删除超级表或子表 -->
+    <update id="dropTableIfExists">
+        DROP TABLE IF EXISTS ${tableName}
+    </update>
+
+    <select id="tableDescribe" resultType="cn.sinozg.applet.biz.td.model.TdDescribeInfo">
+        DESCRIBE ${tableName}
+    </select>
+</mapper>

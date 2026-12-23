@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.sinozg.applet.biz.td.mapper.TsDeviceMetersMapper">
+
+    <sql id="pageOrListWhere">
+        <bind name="locationLike" value="'%' + p.location + '%'" />
+        <where>
+            <if test="p.groupId != null and p.groupId != ''">
+                and groupId = #{p.groupId,jdbcType=VARCHAR}
+            </if>
+            <if test="p.location != null and p.location != ''">
+                and location LIKE #{locationLike}
+            </if>
+            <if test="p.startTs != null">
+                AND ts &gt;= #{p.startTs}
+            </if>
+            <if test="p.endTs != null">
+                AND ts &lt;= #{p.endTs}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="insertSubBatch" parameterType="cn.sinozg.applet.biz.td.model.TdInsertBatchParams">
+        INSERT INTO
+        <foreach collection="list" item="p" separator=" ">
+            ${p.subTable} USING ts_device_meters
+            TAGS (${p.tag.groupId}, '${p.tag.location}') VALUES
+            <foreach collection="p.values" item="row" separator=" ">
+                (${row.tsInt}, ${row.current}, ${row.voltage}, ${row.phase})
+            </foreach>
+        </foreach>
+    </insert>
+
+    <select id="subTableTags" resultType="cn.sinozg.applet.biz.td.entity.TsDeviceMeters">
+        SELECT group_id, location FROM ts_device_meters WHERE tbname = #{tableName} LIMIT 1
+    </select>
+
+    <select id="metersList" resultType="cn.sinozg.applet.biz.td.entity.TsDeviceMeters" parameterType="cn.sinozg.applet.biz.td.dto.MetersListRequest">
+        SELECT tbname AS sub_table, ts, current, voltage, phase, group_id, location
+        from ts_device_meters
+        <include refid="pageOrListWhere"/>
+        ORDER BY ts DESC
+    </select>
+
+    <select id="metersPage" resultType="cn.sinozg.applet.biz.td.entity.TsDeviceMeters" parameterType="cn.sinozg.applet.biz.td.dto.MetersListRequest">
+        SELECT tbname AS sub_table, ts, current, voltage, phase, group_id, location
+        from ts_device_meters
+        <include refid="pageOrListWhere"/>
+        ORDER BY ts DESC
+    </select>
+</mapper>

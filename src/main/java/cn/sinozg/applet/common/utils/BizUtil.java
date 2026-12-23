@@ -1,6 +1,9 @@
 package cn.sinozg.applet.common.utils;
 
+import java.util.LinkedList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.rng.UniformRandomProvider;
 import org.apache.commons.rng.simple.RandomSource;
 
@@ -45,4 +48,7 @@ public class BizUtil {
         return RNG.nextDouble(origin, bound);
     }
 
+    public static float nextFloat(float origin, float bound){
+        return RNG.nextFloat(origin, bound);
+    }
 }

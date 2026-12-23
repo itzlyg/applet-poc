@@ -23,6 +23,8 @@
 
 		<rng.version>1.7</rng.version>
 		<rocksdb.version>11.14.0</rocksdb.version>
+		<taos.version>3.10.1</taos.version>
+		<dynamic-ds.version>4.6.0</dynamic-ds.version>
 	</properties>
 
 	<dependencies>
@@ -83,6 +85,16 @@
 			<groupId>org.rocksdb</groupId>
 			<artifactId>rocksdbjni</artifactId>
 			<version>${rocksdb.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.taosdata.jdbc</groupId>
+			<artifactId>taos-jdbcdriver</artifactId>
+			<version>${taos.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.baomidou</groupId>
+			<artifactId>dynamic-datasource-spring-boot4-starter</artifactId>
+			<version>${dynamic-ds.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>cn.sinozg.applet</groupId>

@@ -4,8 +4,10 @@ import cn.sinozg.applet.biz.kafka.scheduled.DelayMsgTransferTask;
 import cn.sinozg.applet.biz.system.service.DictDataService;
 import cn.sinozg.applet.common.core.model.DictDataVo;
 import cn.sinozg.applet.common.service.FrameworkInitDataService;
+import cn.sinozg.applet.common.utils.ConfigUtil;
 import cn.sinozg.applet.common.utils.DictUtil;
 import cn.sinozg.applet.common.utils.ThreadPool;
+import com.baomidou.mybatisplus.annotation.DbType;
 import jakarta.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
@@ -41,6 +43,7 @@ public class FrameworkInitDataServiceImpl implements FrameworkInitDataService {
 
     @Override
     public void initSystemInfo() {
+        ConfigUtil.setDbType(DbType.MYSQL);
         ThreadPool.execute(new DelayMsgTransferTask());
     }
 }
