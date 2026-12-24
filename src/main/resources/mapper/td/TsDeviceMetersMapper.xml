@@ -23,7 +23,7 @@
         ORDER BY ts DESC
     </sql>
 
-    <insert id="insertSubBatch" parameterType="cn.sinozg.applet.biz.td.model.TdInsertBatchParams">
+    <insert id="insertSubBatch" parameterType="cn.sinozg.applet.biz.td.core.model.TdInsertBatchParams">
         INSERT INTO
         <foreach collection="list" item="p" separator=" ">
             ${p.subTable} USING ts_device_meters
