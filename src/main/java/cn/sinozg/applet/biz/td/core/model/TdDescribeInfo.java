@@ -15,27 +15,37 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package cn.sinozg.applet.biz.td.model;
+package cn.sinozg.applet.biz.td.core.model;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.util.List;
 import lombok.Data;
 
 /**
- * 批量插入时候的参数<p/>
- * 按照子表、TAG、数据分层的数据
+ * 数据库表信息
  * @author xieyubin
- * @since 2026-12-23 13:20:48
+ * @since 2026-12-23 15:50:40
  */
 @Data
-public class TdInsertBatchParams<T> {
+public class TdDescribeInfo {
 
-    @Schema(description = "子表名称")
-    private String subTable;
+    @Schema(description = "字段名称")
+    private String field;
 
-    @Schema(description = "同一批次的TAG")
-    private T tag;
+    @Schema(description = "字段类型")
+    private String type;
 
-    @Schema(description = "列的值")
-    private List<T> values;
+    @Schema(description = "字段长度")
+    private Integer length;
+
+    @Schema(description = "字段类型说明，例如 TAG")
+    private String note;
+
+    @Schema(description = "编码算法")
+    private String encode;
+
+    @Schema(description = "压缩算法")
+    private String compress;
+
+    @Schema(description = "压缩级别")
+    private String level;
 }

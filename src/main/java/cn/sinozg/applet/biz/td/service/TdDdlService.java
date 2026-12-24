@@ -17,8 +17,8 @@
 
 package cn.sinozg.applet.biz.td.service;
 
-import cn.sinozg.applet.biz.td.model.TdDescribeInfo;
-import cn.sinozg.applet.biz.td.model.TdField;
+import cn.sinozg.applet.biz.td.core.model.TdDescribeInfo;
+import cn.sinozg.applet.biz.td.core.model.TdTableField;
 import java.util.List;
 import java.util.Map;
 
@@ -58,7 +58,7 @@ public interface TdDdlService {
      * @param columns 数据列定义
      * @param tags 标签列定义
      */
-    void initStable(String tableName, List<TdField> columns, List<TdField> tags);
+    void initStable(String tableName, List<TdTableField> columns, List<TdTableField> tags);
 
     /**
      * 初始化子表<p>
@@ -74,28 +74,28 @@ public interface TdDdlService {
      * @param tableName 表名称
      * @param columns 待添加的数据列定义
      */
-    void addColumns(String tableName, List<TdField> columns);
+    void addColumns(String tableName, List<TdTableField> columns);
 
     /**
      * 删除表中的数据列
      * @param tableName 表名称
      * @param columns 待删除的数据列定义
      */
-    void dropColumns(String tableName, List<TdField> columns);
+    void dropColumns(String tableName, List<TdTableField> columns);
 
     /**
      * 为超级表添加标签列
      * @param tableName 超级表名称
      * @param tags 待添加的标签列定义
      */
-    void addTags(String tableName, List<TdField> tags);
+    void addTags(String tableName, List<TdTableField> tags);
 
     /**
      * 删除超级表中的标签列
      * @param tableName 超级表名称
      * @param tags 待删除的标签列定义
      */
-    void dropTags(String tableName, List<TdField> tags);
+    void dropTags(String tableName, List<TdTableField> tags);
 
     /**
      * 设置表的标签值 <p>
@@ -103,7 +103,7 @@ public interface TdDdlService {
      * @param tableName 子表名称
      * @param tagValue 标签字段及其对应的标签值
      */
-    void setTags(String tableName, Map<TdField, Object> tagValue);
+    void setTags(String tableName, Map<TdTableField, Object> tagValue);
 
     /**
      * 删除指定表

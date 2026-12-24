@@ -17,19 +17,19 @@
 
 package cn.sinozg.applet.biz.td.service.impl;
 
-import cn.sinozg.applet.biz.td.constant.TdContext;
-import cn.sinozg.applet.biz.td.core.TdIdentifierValidator;
-import cn.sinozg.applet.biz.td.enums.DbDataType;
+import cn.sinozg.applet.biz.td.core.DbDataType;
+import cn.sinozg.applet.biz.td.core.TdContext;
+import cn.sinozg.applet.biz.td.core.TdUtil;
+import cn.sinozg.applet.biz.td.core.model.TdDdlChildTable;
+import cn.sinozg.applet.biz.td.core.model.TdDdlColumnTag;
+import cn.sinozg.applet.biz.td.core.model.TdDdlDatabase;
+import cn.sinozg.applet.biz.td.core.model.TdDdlSetChildTag;
+import cn.sinozg.applet.biz.td.core.model.TdDdlStable;
+import cn.sinozg.applet.biz.td.core.model.TdDescribeInfo;
+import cn.sinozg.applet.biz.td.core.model.TdTableField;
+import cn.sinozg.applet.biz.td.core.model.TdTableInfo;
 import cn.sinozg.applet.biz.td.factory.TdTableCache;
 import cn.sinozg.applet.biz.td.mapper.TdDdlMapper;
-import cn.sinozg.applet.biz.td.model.TdChildTableDef;
-import cn.sinozg.applet.biz.td.model.TdDatabaseDef;
-import cn.sinozg.applet.biz.td.model.TdDdlColumnsTagDef;
-import cn.sinozg.applet.biz.td.model.TdDescribeInfo;
-import cn.sinozg.applet.biz.td.model.TdField;
-import cn.sinozg.applet.biz.td.model.TdSetChildTagDef;
-import cn.sinozg.applet.biz.td.model.TdStableSchema;
-import cn.sinozg.applet.biz.td.model.TdTableInfo;
 import cn.sinozg.applet.biz.td.service.TdDdlService;
 import cn.sinozg.applet.common.exception.AppException;
 import com.baomidou.dynamic.datasource.annotation.DS;
@@ -70,7 +70,7 @@ public class TdDdlServiceImpl implements TdDdlService {
      */
     @Override
     public void initDatabase(String databaseName, String precision, Integer keepDays) {
-        TdDatabaseDef params = new TdDatabaseDef(databaseName, keepDays, precision);
+        TdDdlDatabase params = new TdDdlDatabase(databaseName, keepDays, precision);
         ddlMapper.createDatabaseIfNotExists(params);
     }
 
@@ -87,8 +87,8 @@ public class TdDdlServiceImpl implements TdDdlService {
      * @param tags tags
      */
     @Override
-    public void initStable(String tableName, List<TdField> columns, List<TdField> tags) {
-        TdStableSchema params = new TdStableSchema(tableName, columnTagInfos(columns), columnTagInfos(tags));
+    public void initStable(String tableName, List<TdTableField> columns, List<TdTableField> tags) {
+        TdDdlStable params = new TdDdlStable(tableName, columnTagInfos(columns), columnTagInfos(tags));
         ddlMapper.createStableIfNotExists(params);
     }
 
@@ -100,7 +100,7 @@ public class TdDdlServiceImpl implements TdDdlService {
      */
     @Override
     public void initChildTable(String stableName, String tableName, List<Object> tagValues) {
-        TdChildTableDef params = new TdChildTableDef(stableName, tableName, tagValues);
+        TdDdlChildTable params = new TdDdlChildTable(stableName, tableName, tagValues);
         ddlMapper.createChildTableIfNotExists(params);
     }
 
@@ -110,8 +110,8 @@ public class TdDdlServiceImpl implements TdDdlService {
      * @param columns 列定义对象
      */
     @Override
-    public void addColumns(String tableName, List<TdField> columns) {
-        TdDdlColumnsTagDef params = new TdDdlColumnsTagDef(tableName, columnTagInfos(columns));
+    public void addColumns(String tableName, List<TdTableField> columns) {
+        TdDdlColumnTag params = new TdDdlColumnTag(tableName, columnTagInfos(columns));
         ddlMapper.addStableColumns(params);
     }
 
@@ -121,8 +121,8 @@ public class TdDdlServiceImpl implements TdDdlService {
      * @param columns 列定义对象
      */
     @Override
-    public void dropColumns(String tableName, List<TdField> columns) {
-        TdDdlColumnsTagDef params = new TdDdlColumnsTagDef(tableName, columnTagInfos(columns, true));
+    public void dropColumns(String tableName, List<TdTableField> columns) {
+        TdDdlColumnTag params = new TdDdlColumnTag(tableName, columnTagInfos(columns, true));
         ddlMapper.dropStableColumns(params);
     }
 
@@ -132,8 +132,8 @@ public class TdDdlServiceImpl implements TdDdlService {
      * @param tags TAG 定义对象
      */
     @Override
-    public void addTags(String tableName, List<TdField> tags) {
-        TdDdlColumnsTagDef params = new TdDdlColumnsTagDef(tableName, columnTagInfos(tags));
+    public void addTags(String tableName, List<TdTableField> tags) {
+        TdDdlColumnTag params = new TdDdlColumnTag(tableName, columnTagInfos(tags));
         ddlMapper.addStableTags(params);
     }
 
@@ -143,8 +143,8 @@ public class TdDdlServiceImpl implements TdDdlService {
      * @param tags TAG 定义对象
      */
     @Override
-    public void dropTags(String tableName, List<TdField> tags) {
-        TdDdlColumnsTagDef params = new TdDdlColumnsTagDef(tableName, columnTagInfos(tags, true));
+    public void dropTags(String tableName, List<TdTableField> tags) {
+        TdDdlColumnTag params = new TdDdlColumnTag(tableName, columnTagInfos(tags, true));
         ddlMapper.dropStableTags(params);
     }
 
@@ -154,8 +154,8 @@ public class TdDdlServiceImpl implements TdDdlService {
      * @param tagValue tag 和对应的value
      */
     @Override
-    public void setTags(String tableName, Map<TdField, Object> tagValue) {
-        TdSetChildTagDef params = TdSetChildTagDef.of(tableName, tagValue);
+    public void setTags(String tableName, Map<TdTableField, Object> tagValue) {
+        TdDdlSetChildTag params = TdDdlSetChildTag.of(tableName, tagValue);
         ddlMapper.setChildTableTags(params);
     }
 
@@ -182,7 +182,7 @@ public class TdDdlServiceImpl implements TdDdlService {
      * @param fields 字段信息
      * @return 字段信息
      */
-    private List<String> columnTagInfos(List<TdField> fields) {
+    private List<String> columnTagInfos(List<TdTableField> fields) {
         return columnTagInfos(fields, false);
     }
 
@@ -192,10 +192,10 @@ public class TdDdlServiceImpl implements TdDdlService {
      * @param drop 是否为删除
      * @return 字段信息
      */
-    private List<String> columnTagInfos(List<TdField> fields, boolean drop) {
+    private List<String> columnTagInfos(List<TdTableField> fields, boolean drop) {
         List<String> list = new ArrayList<>();
-        for (TdField field : fields) {
-            TdIdentifierValidator.requireValidIdentifier(field.name(), "字段名称");
+        for (TdTableField field : fields) {
+            TdUtil.requireValidIdentifier(field.name(), "字段名称");
             list.add(columnTagInfo(field, drop));
         }
         return list;
@@ -207,7 +207,7 @@ public class TdDdlServiceImpl implements TdDdlService {
      * @param drop 删除
      * @return sql
      */
-    private String columnTagInfo (TdField f, boolean drop){
+    private String columnTagInfo (TdTableField f, boolean drop){
         StringBuilder sql = new StringBuilder();
         sql.append(f.name()).append(StringUtils.SPACE);
         if (!drop) {

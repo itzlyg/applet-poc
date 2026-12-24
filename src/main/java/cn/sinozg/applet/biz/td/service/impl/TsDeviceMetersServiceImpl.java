@@ -17,12 +17,12 @@
 
 package cn.sinozg.applet.biz.td.service.impl;
 
-import cn.sinozg.applet.biz.td.constant.TdContext;
+import cn.sinozg.applet.biz.td.core.TdContext;
+import cn.sinozg.applet.biz.td.core.TdUtil;
+import cn.sinozg.applet.biz.td.core.model.TdInsertBatchParams;
 import cn.sinozg.applet.biz.td.dto.MetersListRequest;
 import cn.sinozg.applet.biz.td.entity.TsDeviceMeters;
-import cn.sinozg.applet.biz.td.factory.TdTableCache;
 import cn.sinozg.applet.biz.td.mapper.TsDeviceMetersMapper;
-import cn.sinozg.applet.biz.td.model.TdInsertBatchParams;
 import cn.sinozg.applet.biz.td.service.TsDeviceMetersService;
 import cn.sinozg.applet.common.core.base.BasePageResponse;
 import cn.sinozg.applet.common.core.base.PagingRequest;
@@ -59,7 +59,7 @@ public class TsDeviceMetersServiceImpl extends ServiceImpl<TsDeviceMetersMapper,
     @Override
     public int insertBatch() {
         List<TsDeviceMeters> list = mockInsert();
-        List<TdInsertBatchParams<TsDeviceMeters>> params = TdTableCache.batchParams(list,
+        List<TdInsertBatchParams<TsDeviceMeters>> params = TdUtil.batchParams(list,
                 List.of(TsDeviceMeters::getGroupId, TsDeviceMeters::getLocation));
         return tsDeviceMetersMapper.insertSubBatch(params);
     }

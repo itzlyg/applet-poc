@@ -17,8 +17,8 @@
 
 package cn.sinozg.applet.biz.td.entity;
 
-import cn.sinozg.applet.biz.td.annotation.TdFieldTags;
 import cn.sinozg.applet.biz.td.core.TdBaseEntity;
+import cn.sinozg.applet.biz.td.core.TdFieldTags;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Getter;
 import lombok.Setter;

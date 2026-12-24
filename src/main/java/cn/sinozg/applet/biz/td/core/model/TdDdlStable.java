@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package cn.sinozg.applet.biz.td.model;
+package cn.sinozg.applet.biz.td.core.model;
 
-import cn.sinozg.applet.biz.td.core.TdIdentifierValidator;
+import cn.sinozg.applet.biz.td.core.TdUtil;
 import cn.sinozg.applet.common.exception.AppException;
 import java.util.Collections;
 import java.util.List;
@@ -33,7 +33,7 @@ import org.apache.commons.collections4.CollectionUtils;
  * @author xieyubin
  * @since 2026-12-22 17:33:24
  */
-public record TdStableSchema(String stableName, List<String> columns, List<String> tags) {
+public record TdDdlStable(String stableName, List<String> columns, List<String> tags) {
     /**
      * 构造超级表 Schema 定义对象。
      *
@@ -42,8 +42,8 @@ public record TdStableSchema(String stableName, List<String> columns, List<Strin
      * @param tags       TAG 定义列表（不能为空）
      * @throws AppException 表名非法或列/TAG 列表为空时抛出
      */
-    public TdStableSchema(String stableName, List<String> columns, List<String> tags) {
-        this.stableName = TdIdentifierValidator.requireValidIdentifier(stableName, "stableName");
+    public TdDdlStable(String stableName, List<String> columns, List<String> tags) {
+        this.stableName = TdUtil.requireValidIdentifier(stableName, "stableName");
         if (CollectionUtils.isEmpty(columns)) {
             throw new AppException("超级表至少需要一个列定义: " + stableName);
         }

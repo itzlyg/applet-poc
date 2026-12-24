@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package cn.sinozg.applet.biz.td.model;
+package cn.sinozg.applet.biz.td.core.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -29,7 +29,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class TdSetValue {
+public class TdDdlSetValue {
 
     private String key;
 

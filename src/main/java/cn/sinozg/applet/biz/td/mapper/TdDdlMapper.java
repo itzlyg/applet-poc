@@ -17,12 +17,12 @@
 
 package cn.sinozg.applet.biz.td.mapper;
 
-import cn.sinozg.applet.biz.td.model.TdChildTableDef;
-import cn.sinozg.applet.biz.td.model.TdDatabaseDef;
-import cn.sinozg.applet.biz.td.model.TdDdlColumnsTagDef;
-import cn.sinozg.applet.biz.td.model.TdDescribeInfo;
-import cn.sinozg.applet.biz.td.model.TdSetChildTagDef;
-import cn.sinozg.applet.biz.td.model.TdStableSchema;
+import cn.sinozg.applet.biz.td.core.model.TdDdlChildTable;
+import cn.sinozg.applet.biz.td.core.model.TdDdlColumnTag;
+import cn.sinozg.applet.biz.td.core.model.TdDdlDatabase;
+import cn.sinozg.applet.biz.td.core.model.TdDdlSetChildTag;
+import cn.sinozg.applet.biz.td.core.model.TdDdlStable;
+import cn.sinozg.applet.biz.td.core.model.TdDescribeInfo;
 import cn.sinozg.applet.common.constant.Constants;
 import com.baomidou.mybatisplus.annotation.InterceptorIgnore;
 import java.util.List;
@@ -31,7 +31,7 @@ import org.apache.ibatis.annotations.Param;
 /**
  * TDengine 通用 DDL 基础 Mapper 接口。<p>
  * 仅封装数据库、超级表、子表以及列/TAG 的结构变更原语，不包含任何具体业务表名或字段。
- * 所有 SQL 均维护在对应的 {@code BaseTdengineDdlMapper.xml} 文件中。
+ * 所有 SQL 均维护在对应的 {@code TdDdlMapper.xml} 文件中。
  * @author xieyubin
  * @since 2026-12-22 17:34:50
  */
@@ -48,7 +48,7 @@ public interface TdDdlMapper {
      * 创建数据库
      * @param params    数据库定义对象
      */
-    void createDatabaseIfNotExists(@Param("p") TdDatabaseDef params);
+    void createDatabaseIfNotExists(@Param("p") TdDdlDatabase params);
 
     /**
      * 删除数据库（若存在）。
@@ -59,69 +59,69 @@ public interface TdDdlMapper {
 
     /**
      * 创建超级表
-     * @param table 超级表名 时序列定义列表 TAG 定义列表
+     * @param params 超级表名 时序列定义列表 TAG 定义列表
      */
-    void createStableIfNotExists(@Param("p") TdStableSchema table);
+    void createStableIfNotExists(@Param("p") TdDdlStable params);
 
     /**
      * 基于超级表创建子表
      *
      * @param params 子表定义对象
      */
-    void createChildTableIfNotExists(@Param("p") TdChildTableDef params);
+    void createChildTableIfNotExists(@Param("p") TdDdlChildTable params);
 
     /**
      * 为超级表新增时序列
      * @param params 批量列变更定义对象
      */
-    void addStableColumns(@Param("p") TdDdlColumnsTagDef params);
+    void addStableColumns(@Param("p") TdDdlColumnTag params);
 
     /**
      * 删除超级表中的指定时序列。
      *
      * @param params 超级表名 待删除的列名
      */
-    void dropStableColumns(@Param("p") TdDdlColumnsTagDef params);
+    void dropStableColumns(@Param("p") TdDdlColumnTag params);
 
     /**
      * 修改超级表中变长时序列的类型或长度。
      *
      * @param params 修改列定义
      */
-    void modifyStableColumn(@Param("p") TdDdlColumnsTagDef params);
+    void modifyStableColumn(@Param("p") TdDdlColumnTag params);
 
     /**
      * 为超级表新增 TAG。
      *
      * @param params 超级表名 新 TAG 定义
      */
-    void addStableTags(@Param("p") TdDdlColumnsTagDef params);
+    void addStableTags(@Param("p") TdDdlColumnTag params);
 
     /**
      * 删除超级表中的指定 TAG。
      *
      * @param params 超级表名 待删除的 TAG 名
      */
-    void dropStableTags(@Param("p") TdDdlColumnsTagDef params);
+    void dropStableTags(@Param("p") TdDdlColumnTag params);
 
     /**
      * 删除超级表或子表（若存在）。
      *
-     * @param tableName 表名
+     * @param params 表名
      */
-    void dropTableIfExists(@Param("tableName") String tableName);
+    void dropTableIfExists(@Param("tableName") String params);
 
     /**
      * 更新指定子表的 TAG 值。
      *
      * @param params 子表 TAG 值更新定义
      */
-    void setChildTableTags(@Param("p") TdSetChildTagDef params);
+    void setChildTableTags(@Param("p") TdDdlSetChildTag params);
 
     /**
      * 表的信息
-     * @param tableName 表名称
+     * @param params 表名称
      * @return 字段信息
      */
-    List<TdDescribeInfo> tableDescribe(@Param("tableName") String tableName);
+    List<TdDescribeInfo> tableDescribe(@Param("tableName") String params);
 }

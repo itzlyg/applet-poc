@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package cn.sinozg.applet.biz.td.model;
+package cn.sinozg.applet.biz.td.core.model;
 
-import cn.sinozg.applet.biz.td.core.TdIdentifierValidator;
+import cn.sinozg.applet.biz.td.core.TdUtil;
 import cn.sinozg.applet.common.exception.AppException;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
@@ -32,7 +32,7 @@ import org.apache.commons.lang3.Strings;
  * @author xieyubin
  * @since 2026-12-22 17:44:37
  */
-public record TdDatabaseDef(String dbName, Integer keepDays, String precision) {
+public record TdDdlDatabase(String dbName, Integer keepDays, String precision) {
     /**
      * 构造数据库定义对象。
      *
@@ -41,10 +41,10 @@ public record TdDatabaseDef(String dbName, Integer keepDays, String precision) {
      * @param precision 时间戳精度
      * @throws AppException 参数非法时抛出
      */
-    public TdDatabaseDef(String dbName, Integer keepDays, String precision) {
-        this.dbName = TdIdentifierValidator.requireValidIdentifier(dbName, "dbName");
+    public TdDdlDatabase(String dbName, Integer keepDays, String precision) {
+        this.dbName = TdUtil.requireValidIdentifier(dbName, "dbName");
         if (keepDays != null && keepDays <= 0) {
-            throw new IllegalArgumentException("keepDays 必须大于 0: " + keepDays);
+            throw new AppException("keepDays 必须大于 0: " + keepDays);
         }
         String normalizedPrecision = StringUtils.trimToNull(precision);
         if (StringUtils.isNotBlank(normalizedPrecision)

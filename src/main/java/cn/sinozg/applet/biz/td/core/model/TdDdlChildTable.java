@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package cn.sinozg.applet.biz.td.model;
+package cn.sinozg.applet.biz.td.core.model;
 
-import cn.sinozg.applet.biz.td.core.TdIdentifierValidator;
+import cn.sinozg.applet.biz.td.core.TdUtil;
 import cn.sinozg.applet.common.exception.AppException;
 import java.util.Collections;
 import java.util.List;
@@ -33,7 +33,7 @@ import org.apache.commons.collections4.CollectionUtils;
  * @author xieyubin
  * @since 2026-12-22 17:48:30
  */
-public record TdChildTableDef(String childTableName, String stableName, List<Object> tagValues) {
+public record TdDdlChildTable(String childTableName, String stableName, List<Object> tagValues) {
     /**
      * 构造子表定义对象。
      *
@@ -42,9 +42,9 @@ public record TdChildTableDef(String childTableName, String stableName, List<Obj
      * @param tagValues      TAG 值列表（不能为空，顺序需与超级表 TAG 声明一致）
      * @throws AppException 表名非法或 TAG 值列表为空时抛出
      */
-    public TdChildTableDef(String childTableName, String stableName, List<Object> tagValues) {
-        this.childTableName = TdIdentifierValidator.requireValidIdentifier(childTableName, "childTableName");
-        this.stableName = TdIdentifierValidator.requireValidIdentifier(stableName, "stableName");
+    public TdDdlChildTable(String childTableName, String stableName, List<Object> tagValues) {
+        this.childTableName = TdUtil.requireValidIdentifier(childTableName, "childTableName");
+        this.stableName = TdUtil.requireValidIdentifier(stableName, "stableName");
         if (CollectionUtils.isEmpty(tagValues)) {
             throw new AppException("创建子表必须提供 TAG 值: " + childTableName);
         }

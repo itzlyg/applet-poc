@@ -15,9 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package cn.sinozg.applet.biz.td.model;
+package cn.sinozg.applet.biz.td.core.model;
 
-import cn.sinozg.applet.biz.td.core.TdIdentifierValidator;
+import cn.sinozg.applet.biz.td.core.TdUtil;
 import cn.sinozg.applet.common.exception.AppException;
 import java.util.Collections;
 import java.util.List;
@@ -32,7 +32,7 @@ import org.apache.commons.collections4.CollectionUtils;
  * @author xieyubin
  * @since 2026-12-22 20:13:47
  */
-public record TdDdlColumnsTagDef(String stableName, List<String> names) {
+public record TdDdlColumnTag(String stableName, List<String> names) {
     /**
      * 构造超级表批量新增列定义对象。
      *
@@ -40,8 +40,8 @@ public record TdDdlColumnsTagDef(String stableName, List<String> names) {
      * @param names      待新增的列定义列表 TAG（不能为空）
      * @throws AppException 表名非法或列列表为空时抛出
      */
-    public TdDdlColumnsTagDef(String stableName, List<String> names) {
-        this.stableName = TdIdentifierValidator.requireValidIdentifier(stableName, "stableName");
+    public TdDdlColumnTag(String stableName, List<String> names) {
+        this.stableName = TdUtil.requireValidIdentifier(stableName, "stableName");
         if (CollectionUtils.isEmpty(names)) {
             throw new AppException("待新增的列定义列表不能为空: " + stableName);
         }

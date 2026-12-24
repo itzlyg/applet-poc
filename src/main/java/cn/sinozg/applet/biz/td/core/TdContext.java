@@ -15,10 +15,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package cn.sinozg.applet.biz.td.constant;
+package cn.sinozg.applet.biz.td.core;
 
-import cn.sinozg.applet.biz.td.enums.DbDataType;
-import cn.sinozg.applet.biz.td.model.TdField;
+import cn.sinozg.applet.biz.td.core.model.TdTableField;
 
 /**
  * 常量
@@ -28,5 +27,5 @@ import cn.sinozg.applet.biz.td.model.TdField;
 public class TdContext {
 
     public static final String DB_NAME = "tdengine";
-    private static final TdField TIME_FIELD = TdField.of("ts", DbDataType.TIMESTAMP);
+    private static final TdTableField TIME_FIELD = TdTableField.of("ts", DbDataType.TIMESTAMP);
 }

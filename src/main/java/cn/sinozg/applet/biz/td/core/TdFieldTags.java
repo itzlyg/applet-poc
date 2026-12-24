@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package cn.sinozg.applet.biz.td.annotation;
+package cn.sinozg.applet.biz.td.core;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

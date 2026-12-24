@@ -17,7 +17,6 @@
 
 package cn.sinozg.applet.biz.td.core;
 
-import cn.sinozg.applet.biz.td.annotation.TdFieldTags;
 import cn.sinozg.applet.common.utils.DateUtil;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonIgnore;

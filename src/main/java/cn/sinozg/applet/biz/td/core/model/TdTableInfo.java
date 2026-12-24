@@ -15,7 +15,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package cn.sinozg.applet.biz.td.model;
+package cn.sinozg.applet.biz.td.core.model;
 
 import java.util.Collections;
 import java.util.List;
@@ -34,15 +34,15 @@ public class TdTableInfo {
     private String superTable;
 
     /** 全部字段 */
-    private Map<String, TdField> fieldMap;
+    private Map<String, TdTableField> fieldMap;
 
     /** TAG字段 */
-    private List<TdField> tagFields;
+    private List<TdTableField> tagFields;
 
     /** 列字段 */
-    private List<TdField> columnFields;
+    private List<TdTableField> columnFields;
 
-    public TdTableInfo(String superTable, Map<String, TdField> fieldMap, Map<Boolean, List<TdField>> tagColumn) {
+    public TdTableInfo(String superTable, Map<String, TdTableField> fieldMap, Map<Boolean, List<TdTableField>> tagColumn) {
         this.superTable = superTable;
         this.fieldMap = fieldMap;
         this.columnFields = Collections.unmodifiableList(tagColumn.get(false));

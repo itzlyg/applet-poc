@@ -2,8 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.sinozg.applet.biz.td.mapper.TsDeviceMetersMapper">
 
-    <sql id="pageOrListWhere">
+    <sql id="pageOrList">
         <bind name="locationLike" value="'%' + p.location + '%'" />
+        SELECT tbname AS sub_table, ts, current, voltage, phase, group_id, location
+            from ts_device_meters
         <where>
             <if test="p.groupId != null and p.groupId != ''">
                 and groupId = #{p.groupId,jdbcType=VARCHAR}
@@ -18,6 +20,7 @@
                 AND ts &lt;= #{p.endTs}
             </if>
         </where>
+        ORDER BY ts DESC
     </sql>
 
     <insert id="insertSubBatch" parameterType="cn.sinozg.applet.biz.td.model.TdInsertBatchParams">
@@ -36,16 +39,10 @@
     </select>
 
     <select id="metersList" resultType="cn.sinozg.applet.biz.td.entity.TsDeviceMeters" parameterType="cn.sinozg.applet.biz.td.dto.MetersListRequest">
-        SELECT tbname AS sub_table, ts, current, voltage, phase, group_id, location
-        from ts_device_meters
-        <include refid="pageOrListWhere"/>
-        ORDER BY ts DESC
+        <include refid="pageOrList"/>
     </select>
 
     <select id="metersPage" resultType="cn.sinozg.applet.biz.td.entity.TsDeviceMeters" parameterType="cn.sinozg.applet.biz.td.dto.MetersListRequest">
-        SELECT tbname AS sub_table, ts, current, voltage, phase, group_id, location
-        from ts_device_meters
-        <include refid="pageOrListWhere"/>
-        ORDER BY ts DESC
+        <include refid="pageOrList"/>
     </select>
 </mapper>

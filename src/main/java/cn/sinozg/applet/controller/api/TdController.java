@@ -17,9 +17,9 @@
 
 package cn.sinozg.applet.controller.api;
 
+import cn.sinozg.applet.biz.td.core.model.TdDescribeInfo;
 import cn.sinozg.applet.biz.td.dto.MetersListRequest;
 import cn.sinozg.applet.biz.td.entity.TsDeviceMeters;
-import cn.sinozg.applet.biz.td.model.TdDescribeInfo;
 import cn.sinozg.applet.biz.td.service.TdDdlService;
 import cn.sinozg.applet.biz.td.service.TsDeviceMetersService;
 import cn.sinozg.applet.common.core.base.BasePageRequest;

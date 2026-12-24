@@ -82,7 +82,7 @@
         DROP TABLE IF EXISTS ${tableName}
     </update>
 
-    <select id="tableDescribe" resultType="cn.sinozg.applet.biz.td.model.TdDescribeInfo">
+    <select id="tableDescribe" resultType="cn.sinozg.applet.biz.td.core.model.TdDescribeInfo">
         DESCRIBE ${tableName}
     </select>
 </mapper>

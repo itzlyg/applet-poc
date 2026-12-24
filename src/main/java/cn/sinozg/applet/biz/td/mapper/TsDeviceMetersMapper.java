@@ -17,9 +17,9 @@
 
 package cn.sinozg.applet.biz.td.mapper;
 
+import cn.sinozg.applet.biz.td.core.model.TdInsertBatchParams;
 import cn.sinozg.applet.biz.td.dto.MetersListRequest;
 import cn.sinozg.applet.biz.td.entity.TsDeviceMeters;
-import cn.sinozg.applet.biz.td.model.TdInsertBatchParams;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

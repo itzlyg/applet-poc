@@ -17,8 +17,16 @@
 
 package cn.sinozg.applet.biz.td.core;
 
+import cn.sinozg.applet.biz.td.core.model.TdInsertBatchParams;
+import cn.sinozg.applet.common.constant.Constants;
 import cn.sinozg.applet.common.exception.AppException;
+import cn.sinozg.applet.common.utils.PojoUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.regex.Pattern;
+import org.apache.commons.collections4.CollectionUtils;
 
 /**
  * TDengine SQL 标识符与数据类型校验器。 <p>
@@ -27,7 +35,7 @@ import java.util.regex.Pattern;
  * @author xieyubin
  * @since 2026-12-22 17:31:22
  */
-public class TdIdentifierValidator {
+public class TdUtil {
 
     /**
      * 合法标识符正则：字母或下划线开头，后接字母、数字或下划线，长度 1~64。
@@ -42,7 +50,7 @@ public class TdIdentifierValidator {
     /**
      * 工具类私有构造方法，禁止实例化。
      */
-    private TdIdentifierValidator() {
+    private TdUtil() {
     }
 
     /**
@@ -77,5 +85,44 @@ public class TdIdentifierValidator {
             throw new AppException("非法 TDengine 数据类型 [" + label + "]: " + dataType);
         }
         return normalized;
+    }
+
+
+    /**
+     * 将实体集合按子表分组转换为 TdInsertBatchParams 列表。
+     *
+     * @param list           原始实体集合
+     * @param tagGetter Tag的get方法
+     * @param <E>            实体类型
+     * @return 批量插入参数列表
+     */
+    public static <E extends TdBaseEntity> List<TdInsertBatchParams<E>> batchParams(List<E> list, List<Function<E, Object>> tagGetter) {
+        if (CollectionUtils.isEmpty(list) || CollectionUtils.isEmpty(tagGetter)) {
+            throw new AppException("数据和TAG不能为空！");
+        }
+        Map<String, List<E>> subMap = PojoUtil.groupMap(list, TdBaseEntity::getSubTable);
+        List<TdInsertBatchParams<E>> result = new ArrayList<>();
+        E first;
+        Function<E, String> tagKey = v -> {
+            StringBuilder key = new StringBuilder();
+            for (Function<E, Object> f : tagGetter) {
+                key.append(f.apply(v)).append(Constants.COMMA);
+            }
+            return key.toString();
+        };
+        Map<String, List<E>> tagMap;
+        for (Map.Entry<String, List<E>> e : subMap.entrySet()) {
+            tagMap = PojoUtil.groupMap(e.getValue(), tagKey);
+            if (tagMap.size() > 1) {
+                throw new AppException("一个子表的TAG只可以有一组！");
+            }
+            first = e.getValue().getFirst();
+            TdInsertBatchParams<E> params = new TdInsertBatchParams<>();
+            params.setSubTable(first.getSubTable());
+            params.setTag(first);
+            params.setValues(e.getValue());
+            result.add(params);
+        }
+        return result;
     }
 }
